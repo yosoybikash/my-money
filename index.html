@@ -171,10 +171,10 @@ h2{font-size:17px}
 .env .nm{flex:1;font-weight:700}
 .env .amt{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .env .amt b{color:var(--ink)}
-.env .track{height:9px;margin:8px 0 0 22px;background:var(--line)}
-.env .st{font-size:13px;margin:5px 0 0 22px;color:var(--soft)}
+.env .track{height:9px;margin:8px 0 0 40px;background:var(--line)}
+.env .st{font-size:13px;margin:5px 0 0 40px;color:var(--soft)}
 .over{color:var(--warn)!important;font-weight:700}
-.stp{display:flex;align-items:center;gap:6px;margin:8px 0 0 22px;flex-wrap:wrap}
+.stp{display:flex;align-items:center;gap:6px;margin:8px 0 0 40px;flex-wrap:wrap}
 .stp button{width:42px;min-height:38px;border-radius:12px;background:var(--bg);font-size:20px;font-weight:800}
 .stp .sv{min-width:66px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .stp .sd{font-size:12px;color:var(--soft)}
@@ -311,7 +311,17 @@ html:has(body.open),body.open{overflow:hidden;overscroll-behavior:none}
 .pg{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:start}
 .tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:20px;background:var(--card);box-shadow:0 4px 12px -10px rgba(120,80,30,.35);border:2px solid transparent;min-height:92px}
 .tile[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--bg))}
-.ti{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.ti{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:17px}
+.cic{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.bdg{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}.bdg .cic{width:17px;height:17px}
+.erow .ic .cic{width:21px;height:21px}
+.done{text-align:center;padding:26px 6px 6px}
+.done .ok{width:76px;height:76px;border-radius:26px;margin:0 auto 14px;display:grid;place-items:center;background:var(--good)}
+.done .ok svg{width:40px;height:40px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.done h3{font-size:26px;margin:4px 0}.done p{color:var(--soft);margin:0 0 22px;font-weight:600}
+.done .col{display:grid;gap:10px;max-width:380px;margin:0 auto}
+.done .col button{min-height:56px;border-radius:18px;font-weight:800;font-size:16px}
+.done .b1{background:var(--acc);color:var(--accInk)}.done .b2{background:var(--card)}.done .b3{color:var(--soft)}
 .tn{font-weight:700;font-size:13px;line-height:1.2;text-align:center;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .tg{font-size:11px;color:var(--soft);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .dots{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;min-height:20px}
@@ -402,6 +412,41 @@ function slices(m){
  if(m.orphan)all.push({key:'__none',name:'Not in a category',spent:m.orphan,budget:0,color:OTHER});
  return all;
 }
+
+/* ---------- category icons, matched from the category's name ---------- */
+const ICON_P={
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+ phone:'<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+ flame:'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>',
+ drop:'<path d="M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z"/>',
+ wifi:'<path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>',
+ fork:'<path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-2 1-3 4-3 7h3v13"/>',
+ cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.5 12h11l2-8H6"/>',
+ house:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5 3-5 3z"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 21h18"/>',
+ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>',
+ heart:'<path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/>',
+ cross:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
+ car:'<path d="M5 15l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 15"/><rect x="3" y="15" width="18" height="4" rx="1.5"/><path d="M6 19v2M18 19v2"/>',
+ cup:'<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3"/>',
+ gym:'<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>',
+ bag:'<path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
+ gift:'<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8C10 4 6 5 8 8M12 8c2-4 6-3 4 0"/>',
+ plane:'<path d="M10 14l-7-3 1.5-1.5 8 1 4-4.5a2 2 0 0 1 3 3l-4.5 4 1 8L14.5 22l-3-7z"/>',
+ paw:'<circle cx="6.5" cy="10" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="17.5" cy="10" r="2"/><path d="M12 12c-3 0-5 3-5 5.5S9 21 12 21s5-1 5-3.5S15 12 12 12z"/>',
+ book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
+ dots:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
+ tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/>'};
+const ICON_RULES=[[/insur/i,'shield'],[/phone|mobile|\bcell/i,'phone'],[/electric|power|energy/i,'bolt'],[/water|sewer/i,'drop'],[/internet|wi-?fi|broadband|cable/i,'wifi'],[/\bgas\b|heat/i,'flame'],
+ [/dining|restaurant|\beat|take ?out|delivery|lunch|dinner/i,'fork'],[/coffee|cafe|caf[eé]/i,'cup'],[/grocer|supermarket|food/i,'cart'],[/rent|mortgage|home|hous/i,'house'],
+ [/subscri|netflix|spotify|stream|hulu|disney|music|youtube|prime/i,'play'],[/credit|card/i,'card'],[/loan|debt|student|bank/i,'bank'],[/therap|counsel|mental/i,'heart'],
+ [/health|doctor|medic|pharm|dental/i,'cross'],[/\bcar\b|auto|uber|lyft|transport|transit|bus|parking|fuel|\bride/i,'car'],[/gym|fitness|sport|yoga/i,'gym'],
+ [/shop|cloth|amazon|target/i,'bag'],[/gift|donat|charity/i,'gift'],[/travel|flight|trip|hotel|vacation/i,'plane'],[/\bpets?\b|dog|\bcat\b|\bvet/i,'paw'],[/educ|book|course|school|tuition|class/i,'book'],[/misc|other/i,'dots']];
+function iconKey(c){if(!c)return 'tag';const n=c.name+' ';for(const [re,k] of ICON_RULES)if(re.test(n))return k;for(const [re,k] of ICON_RULES)if(re.test(c.group||''))return k;return 'tag'}
+const icon=(c,cls='cic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_P[iconKey(c)]}</svg>`;
 
 /* ---------- seasonal landscape ---------- */
 const MONTHS=[
@@ -552,7 +597,7 @@ const byNew=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 function label(x){if(x.kind==='in')return {t:x.note||'Money in',s:'Money in'};const c=catById(x.cat);const cn=c?(c.group?c.group+' · '+c.name:c.name):'Not in a category';return {t:x.note||(c?c.name:'Spending'),s:x.note?cn:(c&&c.group?c.group:'')}}
 function colorOf(x){if(x.kind==='in')return 'var(--good)';const c=catById(x.cat);if(!c)return OTHER;const sl=slices({spent:{},orphan:0});const k=c.group||c.id;return (sl.find(s=>s.key===k)||{}).color||OTHER}
 function erow(x){const L=label(x),isIn=x.kind==='in';
- return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?'+':esc((L.t[0]||'·').toUpperCase())}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></span><span class="v ${isIn?'in':''}">${isIn?'+':'−'}${fmt(x.amt)}</span></button></li>`}
+ return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></span><span class="v ${isIn?'in':''}">${isIn?'+':'−'}${fmt(x.amt)}</span></button></li>`}
 
 let dmode='spent',sel=null;
 function arc(r0,r1,a0,a1){const p=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];const big=a1-a0>Math.PI?1:0;const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`}
@@ -592,7 +637,7 @@ function env(c,m,color,solo){
  const sp=m.spent[c.id]||0,b=B(c),pct=b?Math.min(sp/b,1):sp?1:0,over=b&&sp>b,ch=b!==(+c.budget||0);
  const st=!b?(sp?'No budget set':'Tap to set a budget'):over?`<span class="over">${fmt(sp-b)} over</span>`:sp?fmt(b-sp)+' left':'Nothing spent yet';
  const stp=c.varies?`<div class="stp"><button data-step="-1" data-id="${esc(c.id)}" aria-label="Lower ${esc(c.name)}">−</button><span class="sv">${fmt(b)}</span><button data-step="1" data-id="${esc(c.id)}" aria-label="Raise ${esc(c.name)}">+</button><span class="sd">${ch?'usual '+fmt(+c.budget||0):'usual amount'}</span></div>`:'';
- return `<div class="env" role="button" tabindex="0" data-c="${esc(c.id)}" ${solo?'style="padding:0"':''}><div class="r1"><i class="dot" style="background:${color||OTHER}"></i><span class="nm">${esc(c.name)}${ch?'<span class="tag">'+esc(mname('short'))+' only</span>':''}</span><span class="amt"><b>${fmt(sp)}</b> / ${fmt(b)}</span></div><div class="track"><i style="width:${pct*100}%;background:${over?'var(--warn)':color||OTHER}"></i></div><div class="st">${st}</div>${stp}</div>`;
+ return `<div class="env" role="button" tabindex="0" data-c="${esc(c.id)}" ${solo?'style="padding:0"':''}><div class="r1"><span class="bdg" style="background:${color||OTHER}">${icon(c)}</span><span class="nm">${esc(c.name)}${ch?'<span class="tag">'+esc(mname('short'))+' only</span>':''}</span><span class="amt"><b>${fmt(sp)}</b> / ${fmt(b)}</span></div><div class="track"><i style="width:${pct*100}%;background:${over?'var(--warn)':color||OTHER}"></i></div><div class="st">${st}</div>${stp}</div>`;
 }
 
 let filt='all';
@@ -647,7 +692,7 @@ function pickCategory(form,done,title='Choose a category'){
    if(!q&&rc.length)h+=`<h4>Recent</h4><div class="chips">${rc.map(c=>`<button class="chip" data-p="${esc(c.id)}">${catLabel(c)}</button>`).join('')}</div>`;
    const groups=[...new Set(S.cats.map(c=>c.group))];
    groups.forEach(g=>{const cs=S.cats.filter(c=>c.group===g&&match(c));if(!cs.length)return;
-    h+=`<h4>${g?esc(g):'Categories'}</h4>`+cs.map(c=>`<button class="prow" data-p="${esc(c.id)}"><i class="dot" style="background:${colorOf({kind:'out',cat:c.id})}"></i>${esc(c.name)}${B(c)?`<small>${fmt(B(c))}</small>`:''}</button>`).join('')});
+    h+=`<h4>${g?esc(g):'Categories'}</h4>`+cs.map(c=>`<button class="prow" data-p="${esc(c.id)}"><span class="bdg" style="background:${colorOf({kind:'out',cat:c.id})}">${icon(c)}</span>${esc(c.name)}${B(c)?`<small>${fmt(B(c))}</small>`:''}</button>`).join('')});
    if(q&&!S.cats.some(match))h+=`<div class="empty">No category called “${esc(q)}”.<br><button class="chip" id="mkCat" style="margin-top:10px">+ Create “${esc($('pq').value.trim())}”</button></div>`;
    $('plist').innerHTML=h;
    if($('mkCat'))$('mkCat').onclick=()=>{const c={id:'c'+uid(),name:$('pq').value.trim(),group:'',budget:0};S.cats.push(c);save();done(c.id)};
@@ -660,8 +705,8 @@ function pickCategory(form,done,title='Choose a category'){
 /* categories ordered by how often you use them */
 function usage(){const c={},cut=Date.now()-120*DAY;E.forEach(x=>{if(x.kind==='out'&&(x.ts||0)>cut)c[x.cat]=(c[x.cat]||0)+1});return c}
 function dialOrder(){const u=usage();return S.cats.slice().sort((a,b)=>(u[b.id]||0)-(u[a.id]||0)||a.name.localeCompare(b.name))}
-function entrySheet(kind,x){
- const isNew=!x;const d=x?{...x}:{id:'e'+uid(),kind,amt:'',cat:'',note:'',date:today(),ts:Date.now()};
+function entrySheet(kind,x,pre={}){
+ const isNew=!x;const d=x?{...x}:{id:'e'+uid(),kind,amt:'',cat:pre.cat||'',note:'',date:pre.date||today(),ts:Date.now()};
  const isIn=d.kind==='in';const I=S.income||{};
  let mode=UI.dial||'dial';
  const title=isNew?(isIn?'Money in':'I spent'):'Edit '+(isIn?'money in':'expense');
@@ -684,7 +729,7 @@ function entrySheet(kind,x){
     const cs=dialOrder(),per=9,pages=[];for(let i=0;i<cs.length;i+=per)pages.push(cs.slice(i,i+per));
     if(!pages.length||pages[pages.length-1].length===per)pages.push([]);
     pages[pages.length-1].push(null);
-    $('catArea').innerHTML=`<div class="dial" id="dial">${pages.map(pg=>`<div class="pg">${pg.map(c=>c?`<button class="tile" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="ti" style="background:${colorOf({kind:'out',cat:c.id})}">${esc(c.name[0].toUpperCase())}</span><span class="tn">${esc(c.name)}</span>${c.group?`<span class="tg">${esc(c.group)}</span>`:''}</button>`:`<button class="tile" id="tNew"><span class="ti" style="background:var(--line);color:var(--ink)">+</span><span class="tn">New</span></button>`).join('')}</div>`).join('')}</div>
+    $('catArea').innerHTML=`<div class="dial" id="dial">${pages.map(pg=>`<div class="pg">${pg.map(c=>c?`<button class="tile" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="ti" style="background:${colorOf({kind:'out',cat:c.id})}">${icon(c)}</span><span class="tn">${esc(c.name)}</span>${c.group?`<span class="tg">${esc(c.group)}</span>`:''}</button>`:`<button class="tile" id="tNew"><span class="ti" style="background:var(--line);color:var(--ink)">+</span><span class="tn">New</span></button>`).join('')}</div>`).join('')}</div>
     <div class="dots">${pages.length>1?`<button id="dPrev" aria-label="Previous">‹</button>${pages.map((_,i)=>`<i data-dot="${i}"></i>`).join('')}<button id="dNext" aria-label="Next">›</button>`:''}</div>`;
     const dial=$('dial'),W=()=>dial.clientWidth;
     const dots=()=>{const i=Math.round(dial.scrollLeft/W());$('catArea').querySelectorAll('[data-dot]').forEach(t=>t.classList.toggle('on',+t.dataset.dot===i))};
@@ -698,7 +743,7 @@ function entrySheet(kind,x){
     $('catArea').innerHTML=h;
     const draw=()=>{const q=$('azq').value.trim().toLowerCase();let L='',o='';
      cs.filter(c=>!q||(c.name+' '+c.group).toLowerCase().includes(q)).forEach(c=>{const l=c.name[0].toUpperCase();if(l!==L){L=l;o+=`<h4>${esc(l)}</h4>`}
-      o+=`<button class="prow" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><i class="dot" style="background:${colorOf({kind:'out',cat:c.id})}"></i>${esc(c.name)}${c.group?`<small>${esc(c.group)}</small>`:''}</button>`});
+      o+=`<button class="prow" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="bdg" style="background:${colorOf({kind:'out',cat:c.id})}">${icon(c)}</span>${esc(c.name)}${c.group?`<small>${esc(c.group)}</small>`:''}</button>`});
      $('azl').innerHTML=o||`<div class="empty">No match. <button class="chip" id="azNew">+ Create “${esc($('azq').value.trim())}”</button></div>`;
      if($('azNew'))$('azNew').onclick=()=>newCat($('azq').value.trim())};
     $('azq').oninput=draw;draw();
@@ -729,11 +774,26 @@ function entrySheet(kind,x){
    if(!isIn&&!catById(d.cat))return $('fErr').textContent='Tap a category above.';
    const y={...d,amt:a,note:$('fNote').value.trim(),date:$('fDate').value||today()};
    if(isNew)E.push(y);else E=E.map(z=>z.id===y.id?y:z);
-   save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];close();render();
-   toast(isNew?(isIn?'Nice! '+fmt(a)+' added.':fmt(a)+' logged.'):'Saved.')};
+   save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];render();
+   if(!isNew){close();return toast('Saved.')}
+   doneScreen(y)};
  },{save:'Save'});
  }
 
+function doneScreen(y){
+ const isIn=y.kind==='in',c=catById(y.cat);
+ const when=y.date===today()?'Today':new Date(y.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+ const sub=[isIn?(y.note||'Money in'):(c?c.name:''),y.note&&!isIn?y.note:'',when].filter(Boolean).join(' · ');
+ open(isIn?'Money in':'I spent',`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h3 class="num">${fmt(y.amt)} ${isIn?'added':'logged'}</h3><p>${esc(sub)}</p>
+  <div class="col"><button class="b1" id="dAgain">${isIn?'Add more money in':'Log another expense'}</button>
+  ${!isIn&&c?`<button class="b2" id="dSame">Another in ${esc(c.name)}</button>`:''}
+  <button class="b3" id="dDone">Done</button></div></div>`,()=>{
+  $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date});
+  if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat});
+  $('dDone').onclick=close;
+ });
+}
 function delEntry(x){E=E.filter(z=>z.id!==x.id);S.trash.unshift({e:x,at:Date.now()});S.trash=S.trash.slice(0,60);save();render();
  toast('Deleted',()=>{S.trash=S.trash.filter(t=>t.e.id!==x.id);E.push(x);save();render()})}
 function trashSheet(){
