@@ -274,11 +274,19 @@ nav.tabs div{max-width:640px;margin:0 auto;display:grid;grid-template-columns:re
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.42);display:none;z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(18px,env(safe-area-inset-left));z-index:11;transform:translateY(105%);transition:transform .25s;max-height:94vh;overflow-y:auto;visibility:hidden;overscroll-behavior:contain}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;padding:10px max(18px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 20px) max(18px,env(safe-area-inset-left));z-index:11;transform:translateY(105%);transition:transform .25s;top:calc(env(safe-area-inset-top) + 12px);overflow-y:auto;visibility:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:has(body.open),body.open{overflow:hidden;overscroll-behavior:none}
 .open .scrim{display:block}.open .sheet{transform:none;visibility:visible}
-.shd{display:flex;align-items:center;gap:6px;position:sticky;top:-10px;background:var(--bg);z-index:2;padding:6px 0;margin:0 -4px}
+.shd{display:flex;align-items:center;gap:6px;position:sticky;top:-10px;min-height:52px;background:var(--bg);z-index:2;padding:6px 0;margin:0 -4px}
 .shd h3{flex:1;font-size:18px;text-align:center}
 .shd button{width:44px;font-size:22px;font-weight:700}
+.shd .shSave{width:auto;padding:0 16px;font-size:16px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:14px;min-height:40px}
+.dial{touch-action:pan-x}
+.namei{font-size:19px!important;min-height:58px!important;font-weight:600}
+.dchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.datepick{position:relative;overflow:hidden}
+.datepick svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.datepick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 .shd .sp{width:44px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:42px;padding:0 14px;border-radius:21px;background:var(--card);font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;border:2px solid transparent}
@@ -609,8 +617,8 @@ function renderSettings(){
 
 /* ---------- sheets ---------- */
 let stack=[];
-function open(title,html,bind,{back}={}){
- $('sheet').innerHTML=`<div class="shd">${back?'<button id="shBack" aria-label="Back">‹</button>':'<span class="sp"></span>'}<h3>${title}</h3><button id="shX" aria-label="Close">×</button></div>`+html;
+function open(title,html,bind,{back,save}={}){
+ $('sheet').innerHTML=`<div class="shd">${back?'<button id="shBack" aria-label="Back">‹</button>':save?'<button id="shX" aria-label="Close">×</button>':'<span class="sp"></span>'}<h3>${title}</h3>${save?`<button class="shSave" id="shSave">${save}</button>`:'<button id="shX" aria-label="Close">×</button>'}</div>`+html;
  document.body.classList.add('open');$('sheet').scrollTop=0;
  $('shX').onclick=close;if(back)$('shBack').onclick=back;
  bind&&bind();
@@ -656,9 +664,9 @@ function entrySheet(kind,x){
   ${isIn?'':`<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:14px;font-weight:700;color:var(--soft)">Category · <b id="selName" style="color:var(--ink)">none yet</b></span>
    <div class="seg" style="background:var(--card)"><button data-md="dial">Quick pick</button><button data-md="az">A–Z</button></div></div>
    <div id="catArea"></div></div>`}
-  <div class="row2" style="margin-top:4px">
-   <label class="f"><span>${isIn?'From':'Name'} (optional)</span><input id="fNote" maxlength="60" value="${esc(d.note)}" placeholder="${isIn?'Paycheck':'e.g. Trader Joe’s'}"></label>
-   <label class="f"><span>Date</span><input id="fDate" type="date" value="${esc(d.date)}"></label></div>
+  <label class="f"><span>${isIn?'From':'Name'} (optional)</span><input class="namei" id="fNote" maxlength="60" value="${esc(d.note)}" placeholder="${isIn?'Paycheck':'What was it? e.g. Trader Joe’s'}"></label>
+  <div class="f"><span>When</span><div class="dchips"><button class="chip" data-day="0">Today</button><button class="chip" data-day="-1">Yesterday</button>
+   <label class="chip datepick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dLbl">Pick a date</span><input id="fDate" type="date" value="${esc(d.date)}" aria-label="Pick a date"></label></div></div>
   <div class="err" id="fErr"></div>
   <div class="sbar">${isNew?'':'<button class="danger" id="fDel">Delete</button>'}<button class="pri" id="fSave">${isNew?'Save':'Save changes'}</button></div>`,()=>{
   const setSel=id=>{d.cat=id;const c=catById(id);if($('selName'))$('selName').textContent=c?(c.name+(c.group?' · '+c.group:'')):'none yet';
@@ -700,7 +708,15 @@ function entrySheet(kind,x){
    $('sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mode=b.dataset.md;UI.dial=mode;saveUI();drawCats();setSel(d.cat)});
    $('catArea').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){setSel(b.dataset.pick);$('fErr').textContent=''}})}
   if($('fPay'))$('fPay').onclick=()=>{$('fAmt').value=I.amt;if(!$('fNote').value)$('fNote').value='Paycheck'};
+  const dayStr=o=>{const t=new Date();t.setDate(t.getDate()+o);return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+  const syncDate=()=>{const v=$('fDate').value||today();const i=[0,-1].find(o=>dayStr(o)===v);
+   $('sheet').querySelectorAll('[data-day]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.day===i));
+   $('dLbl').parentElement.setAttribute('aria-pressed',i===undefined);
+   $('dLbl').textContent=i===undefined?new Date(v+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Other day'};
+  $('sheet').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{$('fDate').value=dayStr(+b.dataset.day);syncDate()});
+  $('fDate').onchange=syncDate;$('fDate').oninput=syncDate;syncDate();
   if(!isNew)$('fDel').onclick=()=>{delEntry(x);close()};
+  $('shSave').onclick=()=>$('fSave').click();
   $('fSave').onclick=()=>{const a=amt($('fAmt').value);
    if(!(a>0)){$('fErr').textContent='Add an amount first.';return $('fAmt').focus()}
    if(!isIn&&!catById(d.cat))return $('fErr').textContent='Tap a category above.';
@@ -708,9 +724,9 @@ function entrySheet(kind,x){
    if(isNew)E.push(y);else E=E.map(z=>z.id===y.id?y:z);
    save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];close();render();
    toast(isNew?(isIn?'Nice! '+fmt(a)+' added.':fmt(a)+' logged.'):'Saved.')};
- });
- if(isNew)setTimeout(()=>$('fAmt')?.focus(),280);
-}
+ },{save:'Save'});
+ }
+
 function delEntry(x){E=E.filter(z=>z.id!==x.id);S.trash.unshift({e:x,at:Date.now()});S.trash=S.trash.slice(0,60);save();render();
  toast('Deleted',()=>{S.trash=S.trash.filter(t=>t.e.id!==x.id);E.push(x);save();render()})}
 function trashSheet(){
