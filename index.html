@@ -6,7 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="My money">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#ffd84a">
+<meta name="theme-color" content="#ffffff" id="tc">
+<script>try{var t=localStorage.getItem('mymoney-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -14,10 +15,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--card:light-dark(#f6f5f1,#1a1f25);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e6e3dc,#2a3038);--sun:#ffd84a;--sunink:#101418;--good:light-dark(#0a7a3a,#4fc27e);--warn:light-dark(#b4461b,#ff8a5c);--other:light-dark(#9a9a9a,#6f6f6f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--card:light-dark(#f6f5f1,#1a1f25);--ink:light-dark(#101418,#eef1f4);--soft:light-dark(#5b6470,#9aa3ad);--line:light-dark(#e6e3dc,#2a3038);--sun:#ffd84a;--tint:var(--bg);--sunink:#101418;--good:light-dark(#0a7a3a,#4fc27e);--warn:light-dark(#b4461b,#ff8a5c);--other:light-dark(#9a9a9a,#6f6f6f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:linear-gradient(var(--tint) 0,var(--bg) 460px) no-repeat,var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 120px) max(16px,env(safe-area-inset-left))}
 h2{font-size:20px;line-height:1.2;margin:0 0 4px}
@@ -34,21 +35,28 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main>
 
 <style>
-.top{display:flex;align-items:center;gap:8px}
-.top .hi{flex:1;font-weight:700;font-size:17px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:460px){.top .mnav{order:3;flex:1 1 100%;justify-content:space-between}}
+.top .hi{flex:1;font-weight:700;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mnav{display:flex;align-items:center;gap:2px;background:var(--card);border-radius:14px}
 .mnav button{width:44px;font-size:20px}
 .mnav span{font-weight:700;font-size:15px;min-width:92px;text-align:center}
 .gear{width:44px;font-size:20px;background:var(--card)}
+.gear svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 </style>
 <header class="top">
   <div class="hi" id="hi">Hi there</div>
   <div class="mnav"><button id="prev" aria-label="Previous month">‹</button><span id="mlabel">This month</span><button id="next" aria-label="Next month">›</button></div>
+  <button class="gear" id="themeBtn" aria-label="Switch day or night mode"></button>
   <button class="gear" id="openSettings" aria-label="Settings">⚙︎</button>
 </header>
 
 <style>
-.hero{background:var(--sun);color:var(--sunink);border-radius:26px;padding:22px 20px 20px;margin-top:14px}
+.hero{background:var(--sun);color:var(--sunink);border-radius:26px;padding:22px 20px 20px;margin-top:14px;position:relative;overflow:hidden;isolation:isolate;transition:background .4s}
+.hero>*{position:relative}
+.hero .motif{position:absolute;top:-14px;right:-18px;width:150px;height:150px;opacity:.22;z-index:-1;pointer-events:none;fill:none;stroke:#101418;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hero .season{position:absolute;top:18px;right:18px;font-size:12px;font-weight:700;background:rgba(255,255,255,.55);border-radius:20px;padding:3px 10px}
+@media(max-width:380px){.hero .season{display:none}}
 .hero .lbl{font-weight:600;font-size:15px}
 .hero .big{font-size:clamp(44px,13vw,60px);font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:2px 0 6px}
 .hero .line{font-size:15px;font-weight:500}
@@ -70,6 +78,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </style>
 <div class="bk" id="bk" hidden role="status"><div class="t"><b>Time for your monthly backup</b><span id="bkTxt">Save a copy so your budget is safe if anything happens to your phone.</span></div><div class="bb"><button id="bkNow">Back up now</button><button id="bkLater">Later</button></div></div>
 <section class="hero" id="home" aria-live="polite">
+  <svg class="motif" id="motif" viewBox="0 0 120 120" aria-hidden="true"></svg><span class="season" id="season"></span>
   <div class="lbl" id="leftLbl">Left right now</div>
   <div class="big num" id="left">$0</div>
   <div class="line num" id="flow">$0 came in · $0 went out</div>
@@ -275,6 +284,7 @@ function slices(m){
 
 /* ---------- render ---------- */
 function render(){
+ applySeason();
  const m=month(),sl=slices(m);
  $('hi').textContent=S.name?'Hi '+S.name:'Hi there';
  $('mlabel').textContent=new Date(ym[0],ym[1],1).toLocaleString('en-US',{month:'short',year:'numeric'});
@@ -476,6 +486,48 @@ function combineSheet(){
  });
 }
 
+/* ---------- seasons: a colour and a little drawing for each month ---------- */
+const SNOW='<path d="M60 14v92M20 37l80 46M20 83l80-46"/><path d="M50 22l10 8 10-8M50 98l10-8 10 8M24 50l12-3-2-12M96 70l-12 3 2 12M24 70l12 3-2 12M96 50l-12-3 2-12"/>';
+const LEAF='<path d="M24 98C24 50 56 22 100 20c0 46-30 78-76 78z"/><path d="M24 98L80 42M48 74l-2-18M62 60l14 2"/>';
+const SEASONS=[
+ {n:'Fresh start',c:'#cfe3ff',m:SNOW},
+ {n:'Love month',c:'#ffcdd8',m:'<path d="M60 100C20 72 14 48 26 34c10-12 28-10 34 6 6-16 24-18 34-6 12 14 6 38-34 66z"/><path d="M96 20l6 6M104 16v10M110 22h-10"/>'},
+ {n:'Spring sprouts',c:'#cdeeb6',m:'<path d="M60 108V60M60 70C60 46 40 36 22 38c0 22 18 32 38 32zM60 60c0-24 18-38 40-36 0 24-18 36-40 36z"/>'},
+ {n:'April showers',c:'#dcd2ff',m:'<path d="M30 60a22 22 0 0 1 40-12 18 18 0 0 1 30 14 14 14 0 0 1-6 26H34a14 14 0 0 1-4-28z"/><path d="M42 100l-4 10M62 100l-4 10M82 100l-4 10"/>'},
+ {n:'In bloom',c:'#ffd6bd',m:'<circle cx="60" cy="60" r="10"/><circle cx="60" cy="32" r="16"/><circle cx="88" cy="60" r="16"/><circle cx="60" cy="88" r="16"/><circle cx="32" cy="60" r="16"/>'},
+ {n:'Long sunny days',c:'#ffe27a',m:'<circle cx="60" cy="60" r="22"/><path d="M60 14v12M60 94v12M14 60h12M94 60h12M27 27l9 9M84 84l9 9M27 93l9-9M84 36l9-9"/>'},
+ {n:'Summer breeze',c:'#ade8e1',m:'<path d="M10 50c12-10 22-10 34 0s22 10 34 0 22-10 34 0M10 74c12-10 22-10 34 0s22 10 34 0 22-10 34 0M10 98c12-10 22-10 34 0s22 10 34 0 22-10 34 0"/><circle cx="88" cy="22" r="10"/>'},
+ {n:'Golden hour',c:'#ffc4a8',m:'<path d="M14 84h92M26 84a34 34 0 0 1 68 0"/><path d="M60 30v10M28 44l7 7M92 44l-7 7M30 100h60M44 112h32"/>'},
+ {n:'Harvest',c:'#ffd98c',m:LEAF},
+ {n:'Cozy pumpkin',c:'#ffbf85',m:'<path d="M60 36c-30 0-44 18-44 36s16 34 44 34 44-16 44-34-14-36-44-36z"/><path d="M60 36c-12 0-18 30-18 36s6 34 18 34 18-28 18-34-6-36-18-36zM60 36c0-10 4-18 12-22"/>'},
+ {n:'Falling leaves',c:'#f4c2a0',m:LEAF},
+ {n:'Cozy lights',c:'#f7d2a6',m:'<path d="M60 12l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z"/><path d="M20 96h80M30 88v16M50 88v16M70 88v16M90 88v16"/>'}];
+let seasonOn=true;try{seasonOn=localStorage.getItem('mymoney-season')!=='off'}catch(e){}
+const mix=(a,b,p)=>{const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v*p+B[i]*(1-p)).toString(16).padStart(2,'0')).join('')};
+function applySeason(){
+ const r=document.documentElement.style,d=typeof isDark==='function'&&isDark(),bg=d?'#101418':'#ffffff';
+ if(!seasonOn){r.setProperty('--sun','#ffd84a');r.removeProperty('--tint');$('motif').innerHTML='';$('season').textContent='';$('tc').content=bg;return}
+ const t=SEASONS[ym[1]],hero=d?mix(t.c,'#101418',.86):t.c,tint=mix(t.c,bg,d?.16:.42);
+ r.setProperty('--sun',hero);r.setProperty('--tint',tint);
+ $('motif').innerHTML=t.m;$('season').textContent=t.n;$('tc').content=tint;
+}
+
+/* ---------- day / night ---------- */
+const TK='mymoney-theme',mq=matchMedia('(prefers-color-scheme: dark)');
+const ICON={light:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ dark:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>'};
+const getTheme=()=>{try{return localStorage.getItem(TK)||'auto'}catch(e){return 'auto'}};
+const isDark=()=>{const t=getTheme();return t==='dark'||(t==='auto'&&mq.matches)};
+function applyTheme(t){
+ try{t==='auto'?localStorage.removeItem(TK):localStorage.setItem(TK,t)}catch(e){}
+ const r=document.documentElement;t==='auto'?delete r.dataset.theme:r.dataset.theme=t;
+ const d=isDark();applySeason();
+ $('themeBtn').innerHTML=d?ICON.light:ICON.dark;
+ $('themeBtn').setAttribute('aria-label',d?'Switch to day mode':'Switch to night mode');
+ document.querySelectorAll('[data-theme-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.themePick===t));
+}
+mq.addEventListener?.('change',()=>applyTheme(getTheme()));
+
 /* ---------- backups ---------- */
 const DAY=864e5;
 const backupText=()=>JSON.stringify({app:'my-money',savedAt:new Date().toISOString(),settings:S,entries:E},null,1);
@@ -506,6 +558,9 @@ function settingsSheet(){
  <label class="f"><span>What should I call you?</span><input id="sName" maxlength="30" value="${esc(S.name)}" placeholder="Your name"></label>
  <label class="f"><span>Monthly savings goal</span><input class="money num" id="sGoal" inputmode="decimal" value="${S.goal||''}" placeholder="$0"></label>
  <div class="sbtn"><button class="ghost" id="sCancel">Cancel</button><button class="primary" id="sSave">Save</button></div>
+ <div class="f"><span>Appearance</span><div class="seg" id="sTheme" style="background:var(--card)"><button data-theme-pick="auto">Auto</button><button data-theme-pick="light">Day</button><button data-theme-pick="dark">Night</button></div>
+ <div class="muted" style="font-size:13px;margin-top:6px">Auto follows your phone's light or dark setting.</div>
+ <label class="sw"><input type="checkbox" id="sSeason" ${seasonOn?'checked':''}> Seasonal colors that change each month</label></div>
  <div class="help"><b>Put it on your home screen:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens full screen like an app and works offline.</div>
  <div class="help"><b>Backups</b> · last one <span id="sLast">${ago(S.lastBackup)}</span><br>Your data lives only on this phone. Save a backup file to Files, Notes or email once a month; I'll remind you.
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" id="sFile" style="padding:0 14px">Save backup file</button><button class="ghost" id="sCopy" style="padding:0 14px;font-weight:700;background:var(--bg)">Copy as text</button></div><span id="sCopied" style="display:block;margin-top:6px"></span></div>
@@ -513,6 +568,8 @@ function settingsSheet(){
  <label class="f" style="margin-top:10px"><span>From a backup file</span><input type="file" id="sFileIn" accept=".json,application/json,text/plain"></label>
  <textarea id="sImp" rows="3" style="width:100%;margin-top:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-size:16px;padding:10px" placeholder="…or paste backup text here"></textarea>
  <button class="ghost" id="sRestore" style="margin-top:8px;padding:0 14px;font-weight:700;background:var(--bg)">Restore pasted text</button> <span id="sImpMsg"></span></div>`,()=>{
+  $('sSeason').onchange=e=>{seasonOn=e.target.checked;try{localStorage.setItem('mymoney-season',seasonOn?'on':'off')}catch(x){}applySeason()};
+  $('sTheme').onclick=e=>{const b=e.target.closest('[data-theme-pick]');if(b)applyTheme(b.dataset.themePick)};applyTheme(getTheme());
   $('sCancel').onclick=close;
   $('sSave').onclick=()=>{S.name=$('sName').value.trim();const g=$('sGoal').value.trim()?amt($('sGoal').value):0;S.goal=isNaN(g)?0:g;putSettings();close();render()};
   $('sRestore').onclick=()=>restore($('sImp').value,$('sImpMsg'));
@@ -531,6 +588,8 @@ $('addIn').onclick=()=>entrySheet('in');
 $('addOut').onclick=()=>entrySheet('out');
 $('newCat').onclick=()=>catSheet(null);
 $('openSettings').onclick=settingsSheet;
+$('themeBtn').onclick=()=>{const t=isDark()?'light':'dark';applyTheme(t);toast(t==='dark'?'Night mode on 🌙':'Day mode on ☀︎')};
+applyTheme(getTheme());
 $('bkNow').onclick=saveFile;
 $('bkLater').onclick=()=>{S.snooze=Date.now()+3*DAY;saveLocal();render()};
 $('navAdd').onclick=()=>entrySheet('out');
