@@ -18,7 +18,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 110px) max(16px,env(safe-area-inset-left))}
+html{scroll-behavior:smooth}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 120px) max(16px,env(safe-area-inset-left))}
 h2{font-size:20px;line-height:1.2;margin:0 0 4px}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px}
@@ -60,7 +61,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .acts button{background:#101418;color:#fff;font-weight:700;font-size:16px;min-height:52px}
 .acts button.alt{background:#fff;color:#101418}
 </style>
-<section class="hero" aria-live="polite">
+<style>
+.bk{margin-top:14px;border-radius:20px;padding:14px 16px;background:var(--card);border:2px solid #f2a600;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bk[hidden]{display:none}
+.bk .t{flex:1 1 200px}.bk b{display:block}.bk span{font-size:14px;color:var(--soft)}
+.bk .bb{display:flex;gap:8px}.bk button{padding:0 14px;font-weight:700}
+#bkNow{background:var(--ink);color:var(--bg)}#bkLater{background:var(--bg)}
+</style>
+<div class="bk" id="bk" hidden role="status"><div class="t"><b>Time for your monthly backup</b><span id="bkTxt">Save a copy so your budget is safe if anything happens to your phone.</span></div><div class="bb"><button id="bkNow">Back up now</button><button id="bkLater">Later</button></div></div>
+<section class="hero" id="home" aria-live="polite">
   <div class="lbl" id="leftLbl">Left right now</div>
   <div class="big num" id="left">$0</div>
   <div class="line num" id="flow">$0 came in · $0 went out</div>
@@ -91,7 +100,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .legend .n{flex:1;font-weight:600}.legend .p{color:var(--soft);font-variant-numeric:tabular-nums}
 .empty{padding:20px 6px;color:var(--soft);text-align:center}
 </style>
-<section class="card">
+<section class="card" id="chart">
   <div class="vizhead"><h2>Where your money goes</h2><div class="seg" role="group" aria-label="Show"><button id="vSpent" aria-pressed="true">Spent</button><button id="vBudget" aria-pressed="false">Budget</button></div></div>
   <div class="viz"><div class="donut" id="donut"><svg viewBox="0 0 200 200" id="dsvg" role="img" aria-label="Share by category"></svg><div class="ctr" id="ctr"></div></div><ul class="legend" id="legend"></ul></div>
 </section>
@@ -122,7 +131,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .addcat{margin-top:8px;width:100%;border:2px dashed var(--line);font-weight:700;color:var(--soft)}
 .tot{display:flex;justify-content:space-between;font-weight:700;margin-top:10px;padding:10px 6px 0;border-top:1px solid var(--line)}
 </style>
-<section class="card">
+<section class="card" id="budget">
   <h2>Your monthly budget</h2>
   <div class="muted" style="font-size:14px">Tap a category to rename it or change its budget. Tap a group name to rename or add sub-items. Bills that vary get −/+ buttons for this month.</div>
   <div class="cats" id="cats"></div>
@@ -143,13 +152,29 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .act .x{width:44px;color:var(--soft);font-size:18px}
 .dayh{font-size:13px;font-weight:700;color:var(--soft);margin-top:12px;list-style:none}
 </style>
-<section class="card">
+<section class="card" id="activity">
   <h2>This month's activity</h2>
   <ul class="act" id="act"></ul>
 </section>
 
 <p class="muted" id="status" style="font-size:13px;text-align:center;margin-top:18px">Loading your money…</p>
 </main>
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 6px) max(8px,env(safe-area-inset-left))}
+nav.tabs div{max-width:620px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center}
+nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--soft);min-height:52px;padding:4px 0}
+nav.tabs button[aria-current=true]{color:var(--ink)}
+nav.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs .add{justify-self:center;width:58px;height:58px;min-height:58px;border-radius:20px;background:var(--sun);color:#101418;margin-top:-22px;box-shadow:0 6px 18px rgba(0,0,0,.18);justify-content:center}
+nav.tabs .add svg{width:28px;height:28px;stroke-width:2.6}
+</style>
+<nav class="tabs" aria-label="Sections"><div>
+<button data-go="home" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+<button data-go="budget"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.5 6.2"/></svg>Budget</button>
+<button class="add" id="navAdd" aria-label="Log something I spent"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+<button data-go="activity"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Activity</button>
+<button id="navSet"><svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</div></nav>
 
 <style>
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;z-index:10}
@@ -180,7 +205,7 @@ input[type=range]{width:100%;margin-top:10px;accent-color:#f2a600;min-height:32p
 .err{color:var(--warn);font-size:14px;font-weight:600;margin-top:8px;min-height:1em}
 .help{font-size:14px;color:var(--soft);background:var(--card);border-radius:14px;padding:12px 14px;margin-top:16px}
 .help b{color:var(--ink)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,150%);background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;z-index:20;transition:transform .25s;font-weight:600;font-size:15px;max-width:92vw}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translate(-50%,calc(100% + 120px));background:var(--ink);color:var(--bg);border-radius:16px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;z-index:20;transition:transform .25s;font-weight:600;font-size:15px;max-width:92vw}
 .toast.on{transform:translate(-50%,0)}
 .toast button{color:var(--sun);font-weight:800;padding:0 12px}
 </style>
@@ -270,6 +295,8 @@ function render(){
  else msg='Bills are covered with '+fmt(proj)+' to spare.';
  $('msg').textContent=msg;
  drawDonut(sl);drawCats(m,sl);drawAct(m);
+ $('bk').hidden=!backupDue();
+ if(!$('bk').hidden)$('bkTxt').textContent=S.lastBackup?'Your last backup was '+ago(S.lastBackup)+'. Save a fresh copy so your budget stays safe.':'Save a copy so your budget is safe if anything happens to your phone.';
 }
 
 function arc(cx,cy,r0,r1,a0,a1){
@@ -449,23 +476,49 @@ function combineSheet(){
  });
 }
 
+/* ---------- backups ---------- */
+const DAY=864e5;
+const backupText=()=>JSON.stringify({app:'my-money',savedAt:new Date().toISOString(),settings:S,entries:E},null,1);
+function markBackup(){S.lastBackup=Date.now();delete S.snooze;saveLocal();render()}
+function ago(t){if(!t)return 'never';const d=Math.floor((Date.now()-t)/DAY);return d<1?'today':d===1?'yesterday':d+' days ago'}
+async function saveFile(){
+ const name='my-money-backup-'+today()+'.json',blob=new Blob([backupText()],{type:'application/json'});
+ try{const f=new File([blob],name,{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My money backup'});markBackup();toast('Backup saved. Nice!');return}}
+ catch(e){if(e&&e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);markBackup();toast('Backup file saved');
+}
+function backupDue(){
+ if(!E.length)return false;
+ if(S.snooze&&S.snooze>Date.now())return false;
+ const start=S.lastBackup||Math.min(...E.map(x=>x.ts||Date.now()));
+ return Date.now()-start>30*DAY;
+}
+function restore(text,msgEl){
+ try{const j=JSON.parse(text);const st=j.settings||j.S,en=j.entries||j.E;
+  if(!st||!Array.isArray(st.cats)||!Array.isArray(en))throw 0;
+  const pS=S,pE=E;S=st;E=en;fix();saveLocal();close();render();toast('Backup restored',()=>{S=pS;E=pE;saveLocal();render()})}
+ catch(e){msgEl.textContent="That doesn't look like a backup from this app."}
+}
+
 function settingsSheet(){
  open(`<h3>Settings</h3>
  <label class="f"><span>What should I call you?</span><input id="sName" maxlength="30" value="${esc(S.name)}" placeholder="Your name"></label>
  <label class="f"><span>Monthly savings goal</span><input class="money num" id="sGoal" inputmode="decimal" value="${S.goal||''}" placeholder="$0"></label>
  <div class="sbtn"><button class="ghost" id="sCancel">Cancel</button><button class="primary" id="sSave">Save</button></div>
  <div class="help"><b>Put it on your home screen:</b> in Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens full screen like an app and works offline.</div>
- <div class="help"><b>Backup:</b> copy all your data as text to keep somewhere safe.<br><button class="ghost" id="sCopy" style="margin-top:8px;padding:0 14px;font-weight:700">Copy my data</button> <span id="sCopied"></span></div>
- <div class="help"><b>Restore or move data:</b> paste a backup you copied (from this app or the earlier Claude version), then tap Restore. This replaces what's on this device.
- <textarea id="sImp" rows="3" style="width:100%;margin-top:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:14px;padding:10px" placeholder="Paste backup here"></textarea>
- <button class="ghost" id="sRestore" style="margin-top:8px;padding:0 14px;font-weight:700">Restore</button> <span id="sImpMsg"></span></div>`,()=>{
+ <div class="help"><b>Backups</b> · last one <span id="sLast">${ago(S.lastBackup)}</span><br>Your data lives only on this phone. Save a backup file to Files, Notes or email once a month; I'll remind you.
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="primary" id="sFile" style="padding:0 14px">Save backup file</button><button class="ghost" id="sCopy" style="padding:0 14px;font-weight:700;background:var(--bg)">Copy as text</button></div><span id="sCopied" style="display:block;margin-top:6px"></span></div>
+ <div class="help"><b>Restore</b> · replaces what's on this device.
+ <label class="f" style="margin-top:10px"><span>From a backup file</span><input type="file" id="sFileIn" accept=".json,application/json,text/plain"></label>
+ <textarea id="sImp" rows="3" style="width:100%;margin-top:10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font:inherit;font-size:16px;padding:10px" placeholder="…or paste backup text here"></textarea>
+ <button class="ghost" id="sRestore" style="margin-top:8px;padding:0 14px;font-weight:700;background:var(--bg)">Restore pasted text</button> <span id="sImpMsg"></span></div>`,()=>{
   $('sCancel').onclick=close;
   $('sSave').onclick=()=>{S.name=$('sName').value.trim();const g=$('sGoal').value.trim()?amt($('sGoal').value):0;S.goal=isNaN(g)?0:g;putSettings();close();render()};
-  $('sRestore').onclick=()=>{try{const j=JSON.parse($('sImp').value);const st=j.settings||j.S,en=j.entries||j.E;
-    if(!st||!Array.isArray(st.cats)||!Array.isArray(en))throw 0;
-    const pS=S,pE=E;S=st;E=en;fix();saveLocal();close();render();toast('Backup restored',()=>{S=pS;E=pE;saveLocal();render()})}
-   catch(e){$('sImpMsg').textContent="That doesn't look like a backup from this app."}};
-  $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({settings:S,entries:E},null,1));$('sCopied').textContent='Copied ✓'}catch(e){$('sCopied').textContent="Couldn't copy here"}};
+  $('sRestore').onclick=()=>restore($('sImp').value,$('sImpMsg'));
+  $('sFileIn').onchange=async e=>{const f=e.target.files[0];if(f)restore(await f.text(),$('sImpMsg'))};
+  $('sFile').onclick=saveFile;
+  $('sCopy').onclick=async()=>{try{await navigator.clipboard.writeText(backupText());markBackup();$('sCopied').textContent='Copied ✓ Paste it somewhere safe.';$('sLast').textContent='today'}catch(e){$('sCopied').textContent="Couldn't copy here"}};
  });
 }
 
@@ -478,6 +531,14 @@ $('addIn').onclick=()=>entrySheet('in');
 $('addOut').onclick=()=>entrySheet('out');
 $('newCat').onclick=()=>catSheet(null);
 $('openSettings').onclick=settingsSheet;
+$('bkNow').onclick=saveFile;
+$('bkLater').onclick=()=>{S.snooze=Date.now()+3*DAY;saveLocal();render()};
+$('navAdd').onclick=()=>entrySheet('out');
+$('navSet').onclick=settingsSheet;
+const tabs=[...document.querySelectorAll('[data-go]')];
+tabs.forEach(t=>t.onclick=()=>{const el=$(t.dataset.go);t.dataset.go==='home'?window.scrollTo({top:0}):el.scrollIntoView({block:'start'})});
+const secIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const id=e.target.id==='chart'?'home':e.target.id;tabs.forEach(t=>t.setAttribute('aria-current',t.dataset.go===id))}})},{rootMargin:'-45% 0px -50% 0px'});
+['home','chart','budget','activity'].forEach(id=>secIO.observe($(id)));
 $('prev').onclick=()=>{ym=ym[1]?[ym[0],ym[1]-1]:[ym[0]-1,11];sel=null;render()};
 $('next').onclick=()=>{if(isNow())return;ym=ym[1]<11?[ym[0],ym[1]+1]:[ym[0]+1,0];sel=null;render()};
 $('vSpent').onclick=()=>{view='spent';$('vSpent').setAttribute('aria-pressed',true);$('vBudget').setAttribute('aria-pressed',false);sel=null;render()};
