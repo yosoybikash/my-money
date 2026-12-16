@@ -48,35 +48,26 @@ h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.01em;margin:0}
 .ib{width:44px;background:var(--glass,rgba(255,255,255,.55));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:22px}
 .ib svg,.tabs svg,.back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto}
 .hero{margin-top:18px}
-.yel{background:light-dark(#ffd84a,#f4c93d);color:#1f1a16;border-radius:28px;padding:20px 20px 18px;box-shadow:0 14px 30px -18px rgba(150,100,0,.55)}
-.yel .lbl{opacity:.8}
-.ybar{height:10px;border-radius:6px;background:rgba(31,26,22,.14);overflow:hidden;margin:4px 0 14px}
-.ybar{display:flex;gap:2px}.ybar i{display:block;height:100%;border-radius:6px;background:#c2410c;transition:width .5s}
-.leftrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.55);border-radius:20px;padding:12px 14px;margin-bottom:10px}
-.leftrow .lt{flex:1 1 110px}.leftrow .lt b{display:block;font-weight:800;font-size:17px;color:#1b6e3c}.leftrow .lt small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.leftrow.neg .lt b{color:#b3361b}
-.flap{display:inline-flex;align-items:center;gap:3px}
-.flap .fl{display:inline-block;min-width:.62em;text-align:center;perspective:300px}
-.flap .fl>span{display:inline-block;transform-origin:50% 50%}
-.flap .fl.sym{min-width:.3em}
-.big.flap{gap:0}.st b.flap{display:flex;gap:0;font-family:var(--hd);font-size:clamp(22px,6.4vw,28px);line-height:1.2;margin:2px 0}
-.tiles{font-family:var(--hd);font-weight:700;font-size:clamp(24px,7.4vw,32px);line-height:1}
-.tiles .fl{background:#1f1a16;color:#ffd84a;border-radius:8px;padding:.14em .12em;position:relative;min-width:.9em;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.tiles .fl::after{content:'';position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(255,216,74,.18)}
-.tiles .fl.sym{background:none;color:#1f1a16;box-shadow:none;min-width:.32em;padding:0}.tiles .fl.sym::after{display:none}
-.leftrow.neg .tiles .fl:not(.sym){background:#b3361b;color:#fff}
-@keyframes flp{0%{transform:rotateX(0)}50%{transform:rotateX(-88deg)}100%{transform:rotateX(0)}}
+.yel{background:light-dark(#ffd84a,#f4c93d);color:#1f1a16;border-radius:28px;padding:18px 18px 14px;box-shadow:0 14px 30px -18px rgba(150,100,0,.55);font-variant-numeric:tabular-nums}
+.yel .k{font-size:13px;font-weight:700;opacity:.72;letter-spacing:.01em}
+.yel .main{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.yel .big{font-family:var(--hd);font-weight:700;font-size:clamp(40px,12vw,56px);line-height:1.05;letter-spacing:-.03em;margin:2px 0 12px}
+.yel .big.neg{color:#b3361b}
+.ybar{display:flex;gap:2px;height:12px;border-radius:7px;background:rgba(31,26,22,.13);overflow:hidden}
+.ybar i{display:block;height:100%;transition:width .5s}
+.cells{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;border-top:1.5px solid rgba(31,26,22,.16)}
+.cell{padding:10px 8px 2px 0}.cell+.cell{border-left:1.5px solid rgba(31,26,22,.16);padding-left:10px}
+.cell .k{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.cell .k i{width:9px;height:9px;border-radius:3px;flex:none}
+.cell b{display:block;font-family:var(--hd);font-weight:600;font-size:clamp(17px,5vw,21px);line-height:1.2;margin-top:3px;letter-spacing:-.02em}
+.cell small{display:block;font-size:12px;font-weight:600;opacity:.68;line-height:1.3;margin-top:2px}
+.yfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:8px;border-top:1.5px solid rgba(31,26,22,.16);font-size:13px;font-weight:600}
+.yfoot button{min-height:36px;padding:0;font-weight:800;font-size:13px;color:#1f1a16;text-decoration:underline;text-underline-offset:3px}
+.flap{display:inline-flex}
+.flap .fl{display:inline-block;perspective:300px}
+.flap .fl>span{display:inline-block;transform-origin:50% 55%}
+@keyframes flp{0%{transform:rotateX(0)}50%{transform:rotateX(-85deg)}100%{transform:rotateX(0)}}
 .fl.flip>span{animation:flp .12s linear}
-.st.pa b,.st.pa span{color:#1b6e3c}
-.trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.st{border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.55)}
-.st span{display:block;font-size:13px;font-weight:800}
-.st b{display:block;font-family:var(--hd);font-size:clamp(22px,6.4vw,28px);line-height:1.15;letter-spacing:-.02em}
-.st small{display:block;font-size:12px;font-weight:700;opacity:.75}
-.st.sp b,.st.sp span{color:#b3361b}
-.st.lf b,.st.lf span{color:#1b6e3c}
-.st.lf.neg b,.st.lf.neg span{color:#b3361b}
-.hero .lbl{font-weight:700;font-size:15px;opacity:.85}
 .hero .big{font-family:var(--hd);font-weight:700;font-size:clamp(42px,12.5vw,60px);line-height:1;letter-spacing:-.03em;margin:6px 0 12px}
 .hero .math{font-weight:600;font-size:15px;opacity:.9}
 .hero .why{font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;min-height:36px;padding:0;margin-top:4px;color:inherit}
@@ -95,16 +86,16 @@ h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.01em;margin:0}
   </div>
   <div class="hero" id="hero">
    <div class="yel">
-    <div class="lbl" id="haveLbl">You have this month</div>
-    <div class="big num flap" id="have">$0</div>
-    <div class="ybar" aria-hidden="true"><i id="ybar"></i><i id="ybar2" style="background:#1b6e3c"></i></div>
-    <div class="leftrow" id="leftRow"><div class="lt"><b>Left</b><small id="leftSub">to spend</small></div><div class="flap tiles num" id="leftAmt" aria-live="polite">$0</div></div>
-    <div class="trio">
-     <div class="st sp"><span>Spent</span><b class="num flap" id="spent">$0</b><small class="num" id="spentOf">of $0 budgeted</small></div>
-     <div class="st pa"><span>Put aside</span><b class="num flap" id="putAside">$0</b><small id="putSub">savings &amp; investing</small></div>
+    <div class="k" id="leftLbl">Left to spend</div>
+    <div class="big flap" id="leftAmt" aria-live="polite">$0</div>
+    <div class="ybar" aria-hidden="true"><i id="ybar" style="background:#c2410c"></i><i id="ybar2" style="background:#1b6e3c"></i></div>
+    <div class="cells">
+     <div class="cell"><div class="k"><span id="haveLbl">You have</span></div><b class="flap" id="have">$0</b><small id="haveSub"></small></div>
+     <div class="cell"><div class="k"><i style="background:#c2410c"></i>Spent</div><b class="flap" id="spent">$0</b><small id="spentOf"></small></div>
+     <div class="cell"><div class="k"><i style="background:#1b6e3c"></i>Put aside</div><b class="flap" id="putAside">$0</b><small id="putSub"></small></div>
     </div>
+    <div class="yfoot"><span id="leftSub"></span><button id="why">How it's worked out</button></div>
    </div>
-   <button class="why" id="why">How is this worked out?</button>
   </div>
  </div>
 </header>
@@ -640,16 +631,18 @@ function renderHeading(m,have,left){
 function renderHome(m,sl){
  const p=plan(m),hasInc=p.exp>0;
  const have=hasInc?p.exp:m.inc,left=have-m.out-m.saved;
- $('haveLbl').textContent=hasInc?'You have for '+mname():'Money in for '+mname();
+ $('leftLbl').textContent='Left to spend in '+mname();
+ $('haveLbl').textContent=hasInc?'You have':'Money in';
+ $('haveSub').textContent=hasInc?p.P.length+' paycheck'+(p.P.length>1?'s':''):'so far';
  flap($('have'),fmt0(have));
  flap($('spent'),fmt0(m.out));
  flap($('putAside'),fmt0(m.saved));
- $('spentOf').textContent=m.bud?'of '+fmt0(m.bud)+' budgeted':'no budget set yet';
+ $('spentOf').textContent=m.bud?'of '+fmt0(m.bud):'no budget yet';
  const dn=Object.keys(m.byDest).map(destById).filter(Boolean).map(d=>d.name);
- $('putSub').textContent=dn.length?dn.slice(0,2).join(', ')+(dn.length>2?' +'+(dn.length-2):''):'savings & investing';
+ $('putSub').textContent=dn.length?(dn.length===1?dn[0]:dn.length+' places'):'none yet';
  flap($('leftAmt'),(left<0?'−':'')+fmt0(Math.abs(left)));
- $('leftRow').classList.toggle('neg',left<0);
- $('leftSub').textContent=left<0?'over what you have':m.due>0?'incl. '+fmt0(m.due)+' for bills still due':'yours to spend or put aside';
+ $('leftAmt').classList.toggle('neg',left<0);
+ $('leftSub').textContent=left<0?fmt0(-left)+' more out than you have':m.due>0?fmt0(m.due)+' of it is for bills still due':'Nothing left owed on your budgets';
  const W=v=>(have?Math.min(1,v/have):v?1:0)*100+'%';
  $('ybar').style.width=W(m.out);$('ybar2').style.width=W(m.saved);
  /* the month bar */
