@@ -51,7 +51,23 @@ h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.01em;margin:0}
 .yel{background:light-dark(#ffd84a,#f4c93d);color:#1f1a16;border-radius:28px;padding:20px 20px 18px;box-shadow:0 14px 30px -18px rgba(150,100,0,.55)}
 .yel .lbl{opacity:.8}
 .ybar{height:10px;border-radius:6px;background:rgba(31,26,22,.14);overflow:hidden;margin:4px 0 14px}
-.ybar i{display:block;height:100%;border-radius:6px;background:#c2410c;transition:width .5s}
+.ybar{display:flex;gap:2px}.ybar i{display:block;height:100%;border-radius:6px;background:#c2410c;transition:width .5s}
+.leftrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.55);border-radius:20px;padding:12px 14px;margin-bottom:10px}
+.leftrow .lt{flex:1 1 110px}.leftrow .lt b{display:block;font-weight:800;font-size:17px;color:#1b6e3c}.leftrow .lt small{display:block;font-size:12px;font-weight:700;opacity:.75}
+.leftrow.neg .lt b{color:#b3361b}
+.flap{display:inline-flex;align-items:center;gap:3px}
+.flap .fl{display:inline-block;min-width:.62em;text-align:center;perspective:300px}
+.flap .fl>span{display:inline-block;transform-origin:50% 50%}
+.flap .fl.sym{min-width:.3em}
+.big.flap{gap:0}.st b.flap{display:flex;gap:0;font-family:var(--hd);font-size:clamp(22px,6.4vw,28px);line-height:1.2;margin:2px 0}
+.tiles{font-family:var(--hd);font-weight:700;font-size:clamp(24px,7.4vw,32px);line-height:1}
+.tiles .fl{background:#1f1a16;color:#ffd84a;border-radius:8px;padding:.14em .12em;position:relative;min-width:.9em;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tiles .fl::after{content:'';position:absolute;left:0;right:0;top:50%;height:1.5px;background:rgba(255,216,74,.18)}
+.tiles .fl.sym{background:none;color:#1f1a16;box-shadow:none;min-width:.32em;padding:0}.tiles .fl.sym::after{display:none}
+.leftrow.neg .tiles .fl:not(.sym){background:#b3361b;color:#fff}
+@keyframes flp{0%{transform:rotateX(0)}50%{transform:rotateX(-88deg)}100%{transform:rotateX(0)}}
+.fl.flip>span{animation:flp .12s linear}
+.st.pa b,.st.pa span{color:#1b6e3c}
 .trio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .st{border-radius:18px;padding:10px 12px;background:rgba(255,255,255,.55)}
 .st span{display:block;font-size:13px;font-weight:800}
@@ -80,11 +96,12 @@ h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.01em;margin:0}
   <div class="hero" id="hero">
    <div class="yel">
     <div class="lbl" id="haveLbl">You have this month</div>
-    <div class="big num" id="have">$0</div>
-    <div class="ybar" aria-hidden="true"><i id="ybar"></i></div>
+    <div class="big num flap" id="have">$0</div>
+    <div class="ybar" aria-hidden="true"><i id="ybar"></i><i id="ybar2" style="background:#1b6e3c"></i></div>
+    <div class="leftrow" id="leftRow"><div class="lt"><b>Left</b><small id="leftSub">to spend</small></div><div class="flap tiles num" id="leftAmt" aria-live="polite">$0</div></div>
     <div class="trio">
-     <div class="st sp"><span>Spent</span><b class="num" id="spent">$0</b><small class="num" id="spentOf">of $0 budgeted</small></div>
-     <div class="st lf"><span>Left</span><b class="num" id="leftAmt">$0</b><small id="leftSub">to spend</small></div>
+     <div class="st sp"><span>Spent</span><b class="num flap" id="spent">$0</b><small class="num" id="spentOf">of $0 budgeted</small></div>
+     <div class="st pa"><span>Put aside</span><b class="num flap" id="putAside">$0</b><small id="putSub">savings &amp; investing</small></div>
     </div>
    </div>
    <button class="why" id="why">How is this worked out?</button>
@@ -101,6 +118,8 @@ main{position:relative;z-index:2;margin-top:-30px;background:var(--bg);border-ra
 .act-btn{min-height:58px;border-radius:20px;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .act-btn.in{background:var(--ink);color:var(--bg)}
 .act-btn.out{background:var(--acc);color:var(--accInk)}
+.act-btn.sv{background:light-dark(#2f8a4c,#3f9d5e);color:#fff}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.row3 .act-btn{font-size:15px;min-height:56px;padding:0 6px}
 .h2row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 h2{font-size:17px}
 .link{font-weight:700;color:var(--acc);min-height:40px;padding:0 4px}
@@ -148,13 +167,19 @@ h2{font-size:17px}
 .erow .v{font-weight:800;font-variant-numeric:tabular-nums}.erow .v.in{color:var(--good)}
 </style>
 <section class="view" id="v-home">
- <div class="row2"><button class="act-btn in" id="addIn">+ Money in</button><button class="act-btn out" id="addOut">− I spent</button></div>
+ <div class="row3"><button class="act-btn in" id="addIn">+ Money in</button><button class="act-btn out" id="addOut">− I spent</button><button class="act-btn sv" id="addSave">→ Put aside</button></div>
  <div class="card" id="bk" hidden style="border:2px solid var(--acc)"><div class="h2row"><h2>Time for your monthly backup</h2></div><div class="note" id="bkTxt" style="margin-top:0"></div><div class="row2" style="margin-top:12px"><button class="act-btn in" id="bkNow" style="min-height:48px">Back up now</button><button class="act-btn" id="bkLater" style="min-height:48px;background:var(--bg)">Later</button></div></div>
  <div class="card" id="flowCard">
   <div class="h2row"><h2>Your month</h2><button class="link" id="incLink">Set income</button></div>
   <div class="fbar" id="fbar" role="img"></div>
   <div id="flowRows" style="margin-top:10px"></div>
   <div class="note" id="flowNote"></div>
+ </div>
+ <div class="card">
+  <div class="h2row"><h2>Where your money is heading</h2><button class="link" id="headAdd">+ Put aside</button></div>
+  <div class="fbar" id="hbar" role="img"></div>
+  <div id="hrows" style="margin-top:10px"></div>
+  <div class="note" id="hnote"></div>
  </div>
  <div class="card">
   <div class="h2row"><h2>Savings</h2><button class="link" id="goalLink">Set goal</button></div>
@@ -219,7 +244,7 @@ h2{font-size:17px}
 </style>
 <section class="view" id="v-activity" hidden>
  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search names, categories, amounts" autocomplete="off"></label>
- <div class="filt" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="out" aria-pressed="false">Spent</button><button data-f="in" aria-pressed="false">Money in</button></div>
+ <div class="filt" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="out" aria-pressed="false">Spent</button><button data-f="in" aria-pressed="false">Money in</button><button data-f="save" aria-pressed="false">Put aside</button></div>
  <ul class="alist" id="act"></ul>
  <div class="totrow num" id="actTot"></div>
  <button class="link" id="trashLink" style="display:block;margin:10px auto 0"></button>
@@ -250,6 +275,12 @@ h2{font-size:17px}
   <div class="f"><span>How often you're paid</span><div class="chips" id="sFreq"><button class="chip" data-fq="biweekly">Every 2 weeks</button><button class="chip" data-fq="semimonthly">15th and month end</button><button class="chip" data-fq="monthly">Monthly</button><button class="chip" data-fq="weekly">Weekly</button></div></div>
   <label class="f" id="anchorWrap"><span>Your last (or next) payday</span><input type="date" id="sAnchor"></label>
   <div class="note" id="sPayNote"></div>
+ </div>
+ <div class="card">
+  <h2>Where you put money aside</h2>
+  <div class="note" style="margin-top:4px">Savings accounts, investments and retirement. Tap one to rename it, change its kind or remove it.</div>
+  <ul class="mem" id="destList"></ul>
+  <button class="dash" id="destNew" style="width:100%;margin-top:10px">+ Add a place</button>
  </div>
  <div class="card">
   <h2>Look</h2>
@@ -386,7 +417,8 @@ const SER=['light-dark(#257de0,#338ced)','light-dark(#f47230,#e76624)','light-da
 const OTHER='var(--other)';
 
 /* ---------- data ---------- */
-const DEF={v:3,name:'',goal:0,over:{},trash:[],cats:[
+const DEF_DESTS=[{id:'d_sav',name:'Savings account',type:'save'},{id:'d_emg',name:'Emergency fund',type:'save'},{id:'d_stk',name:'Stocks',type:'invest'},{id:'d_ret',name:'Retirement (401k, IRA)',type:'retire'}];
+const DEF={v:3,name:'',goal:0,over:{},trash:[],dests:DEF_DESTS,cats:[
  {id:'rent',name:'Rent',group:'',budget:0},
  {id:'gas',name:'Gas',group:'Utilities',budget:0,varies:true},
  {id:'elec',name:'Electricity',group:'Utilities',budget:0,varies:true},
@@ -397,7 +429,7 @@ const DEF={v:3,name:'',goal:0,over:{},trash:[],cats:[
  {id:'misc',name:'Miscellaneous',group:'',budget:0}]};
 let S=structuredClone(DEF),E=[];
 const LK='mymoney-v1',UK='mymoney-ui';
-function fix(){S.over=S.over||{};S.trash=(S.trash||[]).filter(t=>Date.now()-t.at<30*DAY);if(!Array.isArray(S.cats))S.cats=structuredClone(DEF.cats);S.v=3}
+function fix(){S.over=S.over||{};S.trash=(S.trash||[]).filter(t=>Date.now()-t.at<30*DAY);if(!Array.isArray(S.cats))S.cats=structuredClone(DEF.cats);if(!Array.isArray(S.dests))S.dests=structuredClone(DEF_DESTS);S.v=3}
 function load(){try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j){if(j.S)S=j.S;E=Array.isArray(j.E)?j.E:[]}}catch(e){}fix()}
 function save(){try{localStorage.setItem(LK,JSON.stringify({S,E}))}catch(e){toast("Couldn't save on this phone. Is private browsing on?")}}
 let UI={closed:[],seasons:true};try{UI={...UI,...JSON.parse(localStorage.getItem(UK)||'{}')}}catch(e){}
@@ -412,6 +444,9 @@ const mname=(l='long')=>new Date(ym[0],ym[1],1).toLocaleString('en-US',{month:l}
 const B=c=>{const o=S.over[mkey()];return o&&o[c.id]!=null?o[c.id]:(+c.budget||0)};
 function setOver(c,v){v=Math.max(0,Math.round(v*100)/100);const k=mkey();S.over[k]=S.over[k]||{};if(v===(+c.budget||0))delete S.over[k][c.id];else S.over[k][c.id]=v}
 const catById=id=>S.cats.find(c=>c.id===id);
+const destById=id=>S.dests.find(c=>c.id===id);
+const DTYPES={save:{n:'Savings',c:'light-dark(#2f8a4c,#5cc485)',i:'piggy'},invest:{n:'Investing',c:'light-dark(#6a4ce2,#9887ef)',i:'chart'},retire:{n:'Retirement',c:'light-dark(#1b8a9c,#3fb6c8)',i:'sun'},other:{n:'Other',c:'light-dark(#a8701a,#d9a441)',i:'coin'}};
+const dtype=d=>DTYPES[(d&&d.type)||'other']||DTYPES.other;
 function month(){
  const k=mkey(),es=E.filter(x=>x.date&&x.date.slice(0,7)===k);
  const inc=es.filter(x=>x.kind==='in').reduce((a,x)=>a+x.amt,0);
@@ -421,7 +456,9 @@ function month(){
  const out=outs.reduce((a,x)=>a+x.amt,0);
  const bud=S.cats.reduce((a,c)=>a+B(c),0);
  const due=S.cats.reduce((a,c)=>a+Math.max(B(c)-(spent[c.id]||0),0),0);
- return {es,inc,spent,out,bud,due,orphan,orphanN,left:inc-out,after:inc-out-due};
+ const saves=es.filter(x=>x.kind==='save'),saved=saves.reduce((a,x)=>a+x.amt,0),byDest={};
+ saves.forEach(x=>byDest[x.cat]=(byDest[x.cat]||0)+x.amt);
+ return {es,inc,spent,out,bud,due,orphan,orphanN,saved,byDest,left:inc-out-saved,after:inc-out-due-saved};
 }
 function slices(m){
  const map=new Map();
@@ -457,6 +494,9 @@ const ICON_P={
  book:'<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>',
  dots:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
  tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+ piggy:'<path d="M4 11.5c0-3.6 3.6-6 8-6s8 2.4 8 6c0 2-1 3.6-2.5 4.6V19h-3v-1.8h-5V19h-3v-2.9C5 15.1 4 13.5 4 11.5z"/><path d="M8.5 6.3L7 3.5l3.5 1.3M16 10.5h.01"/>',
+ chart:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/>'};
 const ICON_RULES=[[/insur/i,'shield'],[/phone|mobile|\bcell/i,'phone'],[/electric|power|energy/i,'bolt'],[/water|sewer/i,'drop'],[/internet|wi-?fi|broadband|cable/i,'wifi'],[/\bgas\b|heat/i,'flame'],
  [/dining|restaurant|\beat|take ?out|delivery|lunch|dinner/i,'fork'],[/coffee|cafe|caf[eé]/i,'cup'],[/grocer|supermarket|food/i,'cart'],[/rent|mortgage|home|hous/i,'house'],
@@ -464,7 +504,7 @@ const ICON_RULES=[[/insur/i,'shield'],[/phone|mobile|\bcell/i,'phone'],[/electri
  [/health|doctor|medic|pharm|dental/i,'cross'],[/\bcar\b|auto|uber|lyft|transport|transit|bus|parking|fuel|\bride/i,'car'],[/gym|fitness|sport|yoga/i,'gym'],
  [/shop|cloth|amazon|target/i,'bag'],[/gift|donat|charity/i,'gift'],[/travel|flight|trip|hotel|vacation/i,'plane'],[/\bpets?\b|dog|\bcat\b|\bvet/i,'paw'],[/educ|book|course|school|tuition|class/i,'book'],[/misc|other/i,'dots']];
 function iconKey(c){if(!c)return 'tag';const n=c.name+' ';for(const [re,k] of ICON_RULES)if(re.test(n))return k;for(const [re,k] of ICON_RULES)if(re.test(c.group||''))return k;return 'tag'}
-const icon=(c,cls='cic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_P[iconKey(c)]}</svg>`;
+const icon=(c,cls='cic')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICON_P[c&&c.type?dtype(c).i:iconKey(c)]}</svg>`;
 
 /* ---------- seasonal landscape ---------- */
 const MONTHS=[
@@ -540,6 +580,20 @@ function go(v,push=true){if(v===view)return;if(v==='settings')last=view;view=v;
  window.scrollTo(0,0);render()}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);go(['budget','activity','settings'].includes(h)?h:'home',false)});
 
+/* ---------- airport-board numbers ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+function flap(el,text){
+ const old=el.dataset.v;el.dataset.v=text;
+ const chars=[...text],cell=ch=>`<span class="fl${/[0-9$]/.test(ch)?'':' sym'}"><span>${esc(ch)}</span></span>`;
+ if(old===undefined||old===text||RM.matches){if(old!==text)el.innerHTML=chars.map(cell).join('');return}
+ el.innerHTML=chars.map(cell).join('');
+ const o=[...old],cells=[...el.children],off=o.length-chars.length;
+ cells.forEach((c,i)=>{const was=o[i+off];if(was===chars[i])return;const inner=c.firstChild,fin=chars[i];
+  if(!/[0-9]/.test(fin)){c.classList.add('flip');return}
+  let n=4+((cells.length-i)%4)+Math.floor(i/2);let t=setInterval(()=>{c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
+   if(--n<=0){inner.textContent=fin;clearInterval(t)}else inner.textContent=String(Math.floor(Math.random()*10))},70)});
+}
+
 /* ---------- render ---------- */
 function render(){
  applyScene();
@@ -570,25 +624,41 @@ function paydays(y,mo){const I=S.income;if(!I||!(+I.amt))return [];const first=n
 const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 function nextPay(){for(let k=0;k<3;k++){const y=now.getFullYear(),mo=now.getMonth()+k,dt=new Date(y,mo,1);const p=paydays(dt.getFullYear(),dt.getMonth()).find(d=>d>=new Date(now.getFullYear(),now.getMonth(),now.getDate()));if(p)return p}return null}
 function plan(m){const P=paydays(ym[0],ym[1]),exp=P.length*(+(S.income&&S.income.amt)||0),g=+S.goal||0,base=exp||m.inc;
- return {P,exp,g,base,play:base-m.out-m.due-g,saving:base-m.out-m.due}}
+ return {P,exp,g,base,play:base-m.out-m.due-m.saved-Math.max(g-m.saved,0),saving:base-m.out-m.due-m.saved}}
+function renderHeading(m,have,left){
+ const rows=[{n:'Spending',sub:'your expenses',v:m.out,c:'var(--acc)',ic:'cart'}];
+ const all={};E.filter(x=>x.kind==='save').forEach(x=>all[x.cat]=(all[x.cat]||0)+x.amt);
+ S.dests.forEach(d=>{const v=m.byDest[d.id]||0;if(v||all[d.id])rows.push({n:d.name,sub:dtype(d).n+(all[d.id]?' · '+fmt0(all[d.id])+' all time':''),v,c:dtype(d).c,d})});
+ const free=Math.max(left,0),tot=Math.max(have,m.out+m.saved)||1;
+ $('hbar').innerHTML=rows.filter(r=>r.v>0).map(r=>`<i style="flex:0 0 ${(r.v/tot*100).toFixed(2)}%;background:${r.c}" title="${esc(r.n)}"></i>`).join('')+(free?`<i style="flex:1 1 auto;background:var(--line)" title="Not assigned yet"></i>`:'');
+ $('hbar').setAttribute('aria-label',rows.map(r=>r.n+' '+fmt0(r.v)).join(', ')+', not assigned '+fmt0(free));
+ const pct=v=>have?Math.round(v/have*100)+'%':'';
+ $('hrows').innerHTML=rows.map(r=>`<div class="fr" style="grid-template-columns:30px minmax(0,1fr) auto auto"><span class="bdg" style="background:${r.c}">${r.d?icon(r.d):`<svg class="cic" viewBox="0 0 24 24">${ICON_P.cart}</svg>`}</span><span>${esc(r.n)}<small>${esc(r.sub)}</small></span><span class="muted num" style="font-size:13px">${pct(r.v)}</span><b>${fmt0(r.v)}</b></div>`).join('')
+  +`<div class="fr tot" style="grid-template-columns:30px minmax(0,1fr) auto auto"><span class="bdg" style="background:var(--line)"></span><span><b style="text-align:left">${left<0?'Over by':'Not assigned yet'}</b></span><span class="muted num" style="font-size:13px">${left<0?'':pct(free)}</span><b class="${left<0?'over':''}">${fmt0(Math.abs(left))}</b></div>`;
+ $('hnote').textContent=m.saved?`You've put ${fmt0(m.saved)} toward your future this month${have?' — '+pct(m.saved)+' of what you have':''}.`:'Tap Put aside when you move money to savings, stocks or retirement. It comes out of what\'s left, but it\'s not counted as spending.';
+}
 function renderHome(m,sl){
  const p=plan(m),hasInc=p.exp>0;
- const have=hasInc?p.exp:m.inc,left=have-m.out;
+ const have=hasInc?p.exp:m.inc,left=have-m.out-m.saved;
  $('haveLbl').textContent=hasInc?'You have for '+mname():'Money in for '+mname();
- $('have').textContent=fmt0(have);
- $('spent').textContent=fmt0(m.out);
+ flap($('have'),fmt0(have));
+ flap($('spent'),fmt0(m.out));
+ flap($('putAside'),fmt0(m.saved));
  $('spentOf').textContent=m.bud?'of '+fmt0(m.bud)+' budgeted':'no budget set yet';
- $('leftAmt').textContent=(left<0?'−':'')+fmt0(Math.abs(left));
- $('leftAmt').parentElement.classList.toggle('neg',left<0);
- $('leftSub').textContent=left<0?'over what you have':m.bud>m.out?fmt0(m.bud-m.out)+' still in budgets':'to spend';
- $('ybar').style.width=(have?Math.min(1,m.out/have):m.out?1:0)*100+'%';
+ const dn=Object.keys(m.byDest).map(destById).filter(Boolean).map(d=>d.name);
+ $('putSub').textContent=dn.length?dn.slice(0,2).join(', ')+(dn.length>2?' +'+(dn.length-2):''):'savings & investing';
+ flap($('leftAmt'),(left<0?'−':'')+fmt0(Math.abs(left)));
+ $('leftRow').classList.toggle('neg',left<0);
+ $('leftSub').textContent=left<0?'over what you have':m.due>0?'incl. '+fmt0(m.due)+' for bills still due':'yours to spend or put aside';
+ const W=v=>(have?Math.min(1,v/have):v?1:0)*100+'%';
+ $('ybar').style.width=W(m.out);$('ybar2').style.width=W(m.saved);
  /* the month bar */
- const segs=[{k:'Spent so far',v:m.out,c:'var(--acc)'},{k:'Bills still due',v:m.due,c:'',cls:'hatch',sub:'budgets not yet spent'},{k:'Saving goal',v:p.g,c:'color-mix(in srgb,var(--good) 45%,var(--card))'},{k:'Free to play',v:Math.max(p.play,0),c:'var(--good)'}];
- const total=Math.max(p.base,m.out+m.due+p.g)||1;
+ const segs=[{k:'Spent so far',v:m.out,c:'var(--acc)'},{k:'Bills still due',v:m.due,c:'',cls:'hatch',sub:'budgets not yet spent'},{k:'Put aside',v:m.saved,c:'light-dark(#6a4ce2,#9887ef)',sub:'savings & investing'},{k:'Saving goal',v:Math.max(p.g-m.saved,0),c:'color-mix(in srgb,var(--good) 45%,var(--card))',sub:'still to put aside'},{k:'Free to play',v:Math.max(p.play,0),c:'var(--good)'}];
+ const total=Math.max(p.base,m.out+m.due+m.saved+Math.max(p.g-m.saved,0))||1;
  $('fbar').innerHTML=segs.filter(s=>s.v>0).map(s=>`<i class="${s.cls||''}" style="flex:0 0 ${(s.v/total*100).toFixed(2)}%;background:${s.c}" title="${s.k}"></i>`).join('');
  $('fbar').setAttribute('aria-label',`${fmt0(m.out)} spent, ${fmt0(m.due)} bills due, ${fmt0(Math.max(p.play,0))} free, of ${fmt0(p.base)}`);
  const top=hasInc?`<div class="fr top"><span></span><span>Expected income<small>${p.P.length} payday${p.P.length>1?'s':''}: ${p.P.map(md).join(', ')}</small></span><b>${fmt0(p.exp)}</b></div>`:`<div class="fr top"><span></span><span>Money in so far</span><b>${fmt0(m.inc)}</b></div>`;
- $('flowRows').innerHTML=top+segs.filter(s=>s.k!=='Saving goal'||s.v>0).map(s=>s.k==='Free to play'
+ $('flowRows').innerHTML=top+segs.filter(s=>!['Saving goal','Put aside'].includes(s.k)||s.v>0).map(s=>s.k==='Free to play'
    ?`<div class="fr tot"><i class="dot" style="background:${s.c}"></i><span><b style="text-align:left">${p.play<0?'Over by':'Free to play'}</b></span><b class="${p.play<0?'over':''}">${fmt0(Math.abs(p.play))}</b></div>`
    :`<div class="fr"><i class="dot ${s.cls||''}" style="background:${s.c}"></i><span>${s.k}${s.sub?`<small>${s.sub}</small>`:''}</span><b>−${fmt0(s.v)}</b></div>`).join('');
  $('incLink').textContent=hasInc?'Edit income':'Set income';
@@ -597,19 +667,20 @@ function renderHome(m,sl){
   if(isNow()&&m.out>m.inc)fn+=' You\'ve spent '+fmt0(m.out-m.inc)+' more than has come in so far'+(np?'; your '+md(np)+' paycheck covers it.':'.')}
  else fn='Add your paycheck and how often you are paid, and I\'ll show your whole month here, including paydays still to come.';
  $('flowNote').textContent=fn;
+ renderHeading(m,have,left);
  /* savings */
  const g=p.g,a=p.saving;
- $('saveTxt').textContent=a>=0?'On track to save':'Short this month';
- $('saveAmt').textContent=(a<0?'−':'')+fmt0(Math.abs(a));$('saveAmt').className=a<0?'over':'';
+ $('saveTxt').textContent='Put aside this month';
+ $('saveAmt').textContent=fmt0(m.saved);$('saveAmt').className='';
  $('goalLink').textContent=g?'Goal '+fmt0(g):'Set goal';
- $('saveBar').style.width=(g?Math.max(0,Math.min(1,a/g)):p.base?Math.max(0,Math.min(1,a/p.base)):0)*100+'%';
+ $('saveBar').style.width=(g?Math.max(0,Math.min(1,m.saved/g)):p.base?Math.max(0,Math.min(1,m.saved/p.base)):0)*100+'%';
  const dl=isNow()?new Date(ym[0],ym[1]+1,0).getDate()-now.getDate()+1:0;
  let msg;
  if(!p.base&&!m.out)msg=isNow()?"Fresh month. Set your income or add money as it comes in.":'Nothing logged for '+mname()+'.';
  else if(a<0)msg='Spending plus bills still due are '+fmt0(-a)+' more than '+(hasInc?'you expect to earn':'has come in')+' this month.';
- else if(g&&a>=g)msg=isNow()&&dl?'Goal covered! About '+fmt0(Math.floor((a-g)/dl))+' a day is yours to play with.':'You hit your savings goal. Lovely work.';
- else if(g)msg="You're "+fmt0(g-a)+' away from your '+fmt0(g)+' goal.';
- else msg='Set a savings goal and I\'ll keep it out of your play money.';
+ else if(g&&m.saved>=g)msg='Goal reached: '+fmt0(m.saved)+' put aside. Lovely work.'+(isNow()&&dl&&p.play>0?' About '+fmt0(Math.floor(p.play/dl))+' a day is yours to play with.':'');
+ else if(g)msg=fmt0(g-m.saved)+' more to put aside to reach your '+fmt0(g)+' goal.'+(a>0?' You could still put aside up to '+fmt0(a)+'.':'');
+ else msg=a>0?'You could put aside up to '+fmt0(a)+' this month after bills. Set a goal to aim for.':'Set a savings goal and I\'ll keep it out of your play money.';
  $('msg').textContent=msg;
  const due=backupDue();$('bk').hidden=!due;
  if(due)$('bkTxt').textContent=S.lastBackup?'Your last backup was '+ago(S.lastBackup)+'. Save a fresh copy so your budget stays safe.':'Save a copy so your budget is safe if anything happens to your phone.';
@@ -618,10 +689,10 @@ function renderHome(m,sl){
  $('recent').innerHTML=rec.length?rec.map(erow).join(''):'<li class="empty">No expenses yet this month.</li>';
 }
 const byNew=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
-function label(x){if(x.kind==='in')return {t:x.note||'Money in',s:'Money in'};const c=catById(x.cat);const cn=c?(c.group?c.group+' · '+c.name:c.name):'Not in a category';return {t:x.note||(c?c.name:'Spending'),s:x.note?cn:(c&&c.group?c.group:'')}}
-function colorOf(x){if(x.kind==='in')return 'var(--good)';const c=catById(x.cat);if(!c)return OTHER;const sl=slices({spent:{},orphan:0});const k=c.group||c.id;return (sl.find(s=>s.key===k)||{}).color||OTHER}
+function label(x){if(x.kind==='in')return {t:x.note||'Money in',s:'Money in'};if(x.kind==='save'){const d=destById(x.cat);return {t:x.note||(d?d.name:'Put aside'),s:'Put aside'+(d?' · '+(x.note?d.name:dtype(d).n):'')}}const c=catById(x.cat);const cn=c?(c.group?c.group+' · '+c.name:c.name):'Not in a category';return {t:x.note||(c?c.name:'Spending'),s:x.note?cn:(c&&c.group?c.group:'')}}
+function colorOf(x){if(x.kind==='in')return 'var(--good)';if(x.kind==='save')return dtype(destById(x.cat)).c;const c=catById(x.cat);if(!c)return OTHER;const sl=slices({spent:{},orphan:0});const k=c.group||c.id;return (sl.find(s=>s.key===k)||{}).color||OTHER}
 function erow(x){const L=label(x),isIn=x.kind==='in';
- return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></span><span class="v ${isIn?'in':''}">${isIn?'+':'−'}${fmt(x.amt)}</span></button></li>`}
+ return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:x.kind==='save'?icon(destById(x.cat)||{type:'other'}):icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></span><span class="v ${isIn?'in':''}" ${x.kind==='save'?'style="color:'+colorOf(x)+'"':''}>${isIn?'+':x.kind==='save'?'→':'−'}${fmt(x.amt)}</span></button></li>`}
 
 let dmode='spent',sel=null;
 function arc(r0,r1,a0,a1){const p=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];const big=a1-a0>Math.PI?1:0;const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`}
@@ -672,12 +743,13 @@ function renderActivity(m){
  let h='',d=null;
  es.forEach(x=>{if(x.date!==d){d=x.date;h+=`<li class="day">${d===today()?'Today':new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</li>`}h+=erow(x)});
  $('act').innerHTML=h||`<li class="empty">${q?'Nothing matches “'+esc(q)+'”.':'Nothing logged for '+mname()+' yet.'}</li>`;
- const ti=es.filter(x=>x.kind==='in').reduce((a,x)=>a+x.amt,0),to=es.filter(x=>x.kind==='out').reduce((a,x)=>a+x.amt,0);
- $('actTot').innerHTML=es.length?`<span>${es.length} item${es.length>1?'s':''}</span><span>${ti?'+'+fmt(ti)+' ':''}${to?'−'+fmt(to):''}</span>`:'';
+ const sum=k=>es.filter(x=>x.kind===k).reduce((a,x)=>a+x.amt,0),ti=sum('in'),to=sum('out'),ts=sum('save');
+ $('actTot').innerHTML=es.length?`<span>${es.length} item${es.length>1?'s':''}</span><span>${ti?'+'+fmt(ti)+' ':''}${to?'−'+fmt(to)+' ':''}${ts?'→'+fmt(ts):''}</span>`:'';
  $('trashLink').textContent=S.trash.length?'Recently deleted ('+S.trash.length+')':'';$('trashLink').hidden=!S.trash.length;
 }
 
 function renderSettings(){
+ $('destList').innerHTML=S.dests.map(d=>`<li><button data-d="${esc(d.id)}"><span style="display:flex;align-items:center;gap:10px"><span class="bdg" style="background:${dtype(d).c}">${icon(d)}</span>${esc(d.name)}</span><span class="muted" style="font-weight:600">${dtype(d).n}</span></button></li>`).join('');
  const I=S.income||{};
  if(document.activeElement!==$('sPay'))$('sPay').value=I.amt||'';
  $('sAnchor').value=I.anchor||'';
@@ -729,31 +801,33 @@ function pickCategory(form,done,title='Choose a category'){
 /* categories ordered by how often you use them */
 function usage(){const c={},cut=Date.now()-120*DAY;E.forEach(x=>{if(x.kind==='out'&&(x.ts||0)>cut)c[x.cat]=(c[x.cat]||0)+1});return c}
 function dialOrder(){const u=usage();return S.cats.slice().sort((a,b)=>(u[b.id]||0)-(u[a.id]||0)||a.name.localeCompare(b.name))}
+function dialOrderOf(list,kind){const u={};E.forEach(x=>{if(x.kind===kind)u[x.cat]=(u[x.cat]||0)+1});return list.slice().sort((a,b)=>(u[b.id]||0)-(u[a.id]||0))}
 function entrySheet(kind,x,pre={}){
  const isNew=!x;const d=x?{...x}:{id:'e'+uid(),kind,amt:'',cat:pre.cat||'',note:'',date:pre.date||today(),ts:Date.now()};
- const isIn=d.kind==='in';const I=S.income||{};
+ const isIn=d.kind==='in',isSave=d.kind==='save';const I=S.income||{};
+ const LIST=()=>isSave?S.dests:S.cats,findIn=id=>LIST().find(c=>c.id===id),tint=c=>isSave?dtype(c).c:colorOf({kind:'out',cat:c.id});
  let mode=UI.dial||'dial';
- const title=isNew?(isIn?'Money in':'I spent'):'Edit '+(isIn?'money in':'expense');
+ const title=isNew?(isIn?'Money in':isSave?'Put aside':'I spent'):'Edit '+(isIn?'money in':isSave?'money put aside':'expense');
  open(title,`
   <label class="f" style="margin-top:4px"><span>Amount</span><input class="money num" id="fAmt" inputmode="decimal" placeholder="$0" value="${d.amt===''?'':d.amt}"></label>
   ${isIn&&isNew&&I.amt?`<div class="chips" style="margin-top:10px"><button class="chip" id="fPay">Paycheck ${fmt(I.amt)}</button></div>`:''}
-  ${isIn?'':`<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:14px;font-weight:700;color:var(--soft)">Category · <b id="selName" style="color:var(--ink)">none yet</b></span>
+  ${isIn?'':`<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:14px;font-weight:700;color:var(--soft)">${isSave?'Where to':'Category'} · <b id="selName" style="color:var(--ink)">none yet</b></span>
    <div class="seg" style="background:var(--card)"><button data-md="dial">Quick pick</button><button data-md="az">A–Z</button></div></div>
    <div id="catArea"></div></div>`}
-  <div class="details"><label class="f"><span>${isIn?'From':'Name'} (optional)</span><input class="namei" id="fNote" maxlength="60" value="${esc(d.note)}" placeholder="${isIn?'Paycheck':'e.g. Trader Joe’s'}"></label>
+  <div class="details"><label class="f"><span>${isIn?'From':'Name'} (optional)</span><input class="namei" id="fNote" maxlength="60" value="${esc(d.note)}" placeholder="${isIn?'Paycheck':isSave?'e.g. Vanguard, Ally':'e.g. Trader Joe’s'}"></label>
   <div class="f when"><span>When</span><div class="dchips"><button class="chip" data-day="0">Today</button><button class="chip" data-day="-1">Yesterday</button>
    <label class="chip datepick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dLbl">Pick a date</span><input id="fDate" type="date" value="${esc(d.date)}" aria-label="Pick a date"></label></div></div></div>
   <div class="err" id="fErr"></div>
   <div class="sbar">${isNew?'':'<button class="danger" id="fDel">Delete</button>'}<button class="pri" id="fSave">${isNew?'Save':'Save changes'}</button></div>`,()=>{
-  const setSel=id=>{d.cat=id;const c=catById(id);if($('selName'))$('selName').textContent=c?(c.name+(c.group?' · '+c.group:'')):'none yet';
+  const setSel=id=>{d.cat=id;const c=findIn(id);if($('selName'))$('selName').textContent=c?(c.name+(c.group?' · '+c.group:'')):'none yet';
    $('sheet').querySelectorAll('[data-pick]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pick===id))};
   const drawCats=()=>{
    $('sheet').querySelectorAll('[data-md]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.md===mode));
    if(mode==='dial'){
-    const cs=dialOrder(),per=9,pages=[];for(let i=0;i<cs.length;i+=per)pages.push(cs.slice(i,i+per));
+    const cs=isSave?dialOrderOf(S.dests,'save'):dialOrder(),per=9,pages=[];for(let i=0;i<cs.length;i+=per)pages.push(cs.slice(i,i+per));
     if(!pages.length||pages[pages.length-1].length===per)pages.push([]);
     pages[pages.length-1].push(null);
-    $('catArea').innerHTML=`<div class="dial" id="dial">${pages.map(pg=>`<div class="pg">${pg.map(c=>c?`<button class="tile" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="ti" style="background:${colorOf({kind:'out',cat:c.id})}">${icon(c)}</span><span class="tn">${esc(c.name)}</span>${c.group?`<span class="tg">${esc(c.group)}</span>`:''}</button>`:`<button class="tile" id="tNew"><span class="ti" style="background:var(--line);color:var(--ink)">+</span><span class="tn">New</span></button>`).join('')}</div>`).join('')}</div>
+    $('catArea').innerHTML=`<div class="dial" id="dial">${pages.map(pg=>`<div class="pg">${pg.map(c=>c?`<button class="tile" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="ti" style="background:${tint(c)}">${icon(c)}</span><span class="tn">${esc(c.name)}</span>${c.group||isSave?`<span class="tg">${esc(isSave?dtype(c).n:c.group)}</span>`:''}</button>`:`<button class="tile" id="tNew"><span class="ti" style="background:var(--line);color:var(--ink)">+</span><span class="tn">New</span></button>`).join('')}</div>`).join('')}</div>
     <div class="dots">${pages.length>1?`<button id="dPrev" aria-label="Previous">‹</button>${pages.map((_,i)=>`<i data-dot="${i}"></i>`).join('')}<button id="dNext" aria-label="Next">›</button>`:''}</div>`;
     const dial=$('dial'),W=()=>dial.clientWidth;
     const dots=()=>{const i=Math.round(dial.scrollLeft/W());$('catArea').querySelectorAll('[data-dot]').forEach(t=>t.classList.toggle('on',+t.dataset.dot===i))};
@@ -763,23 +837,30 @@ function entrySheet(kind,x,pre={}){
     const si=cs.findIndex(c=>c.id===d.cat);if(si>=per)requestAnimationFrame(()=>{dial.scrollLeft=Math.floor(si/per)*W();dots()});
     $('tNew').onclick=newCat;
    }else{
-    const cs=S.cats.slice().sort((a,b)=>a.name.localeCompare(b.name));let h='<label class="search" style="margin-bottom:6px"><span aria-hidden="true">⌕</span><input id="azq" type="search" placeholder="Find a category" autocomplete="off"></label><div id="azl" class="azl"></div>';
+    const cs=LIST().slice().sort((a,b)=>a.name.localeCompare(b.name));let h='<label class="search" style="margin-bottom:6px"><span aria-hidden="true">⌕</span><input id="azq" type="search" placeholder="Find a category" autocomplete="off"></label><div id="azl" class="azl"></div>';
     $('catArea').innerHTML=h;
     const draw=()=>{const q=$('azq').value.trim().toLowerCase();let L='',o='';
      cs.filter(c=>!q||(c.name+' '+c.group).toLowerCase().includes(q)).forEach(c=>{const l=c.name[0].toUpperCase();if(l!==L){L=l;o+=`<h4>${esc(l)}</h4>`}
-      o+=`<button class="prow" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="bdg" style="background:${colorOf({kind:'out',cat:c.id})}">${icon(c)}</span>${esc(c.name)}${c.group?`<small>${esc(c.group)}</small>`:''}</button>`});
+      o+=`<button class="prow" data-pick="${esc(c.id)}" aria-pressed="${c.id===d.cat}"><span class="bdg" style="background:${tint(c)}">${icon(c)}</span>${esc(c.name)}${c.group||isSave?`<small>${esc(isSave?dtype(c).n:c.group)}</small>`:''}</button>`});
      $('azl').innerHTML=o||`<div class="empty">No match. <button class="chip" id="azNew">+ Create “${esc($('azq').value.trim())}”</button></div>`;
      if($('azNew'))$('azNew').onclick=()=>newCat($('azq').value.trim())};
     $('azq').oninput=draw;draw();
    }
   };
-  const newCat=(pre)=>{const groups=[...new Set(S.cats.map(x=>x.group).filter(Boolean))];
+  const newCat=(pre)=>{if(isSave)return newDest(pre);const groups=[...new Set(S.cats.map(x=>x.group).filter(Boolean))];
    $('catArea').innerHTML=`<div class="card" style="margin-top:0"><label class="f" style="margin-top:0"><span>New category name</span><input id="ncN" maxlength="40" value="${esc(typeof pre==='string'?pre:'')}" placeholder="e.g. Gym"></label>
    <label class="f"><span>Put it inside a group (optional)</span><input id="ncG" list="ncgl" maxlength="30" placeholder="e.g. Subscriptions"><datalist id="ncgl">${groups.map(g=>`<option value="${esc(g)}">`).join('')}</datalist></label>
    <div class="sbtns"><button id="ncX">Cancel</button><button class="pri" id="ncOk" style="background:var(--ink);color:var(--bg)">Create</button></div></div>`;
    $('ncN').focus();$('ncX').onclick=drawCats;
    $('ncOk').onclick=()=>{const n=$('ncN').value.trim();if(!n)return $('ncN').focus();const g=$('ncG').value.trim();const c={id:'c'+uid(),name:n,group:g,budget:0};
     const gi=g?S.cats.map(x=>x.group).lastIndexOf(g):-1;gi>=0?S.cats.splice(gi+1,0,c):S.cats.push(c);save();d.cat=c.id;drawCats();setSel(c.id);toast(n+' created')}};
+  const newDest=(pre)=>{let ty='save';
+   $('catArea').innerHTML=`<div class="card" style="margin-top:0"><label class="f" style="margin-top:0"><span>Name</span><input id="ndN" maxlength="40" value="${esc(typeof pre==='string'?pre:'')}" placeholder="e.g. Ally savings, Robinhood, Roth IRA"></label>
+   <div class="f"><span>What kind?</span><div class="chips" id="ndT">${Object.entries(DTYPES).map(([k,v])=>`<button class="chip" data-ty="${k}" aria-pressed="${k===ty}">${v.n}</button>`).join('')}</div></div>
+   <div class="sbtns"><button id="ndX">Cancel</button><button class="pri" id="ndOk" style="background:var(--ink);color:var(--bg)">Create</button></div></div>`;
+   $('ndN').focus();$('ndX').onclick=drawCats;
+   $('ndT').onclick=e=>{const b=e.target.closest('[data-ty]');if(!b)return;ty=b.dataset.ty;$('ndT').querySelectorAll('[data-ty]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+   $('ndOk').onclick=()=>{const n=$('ndN').value.trim();if(!n)return $('ndN').focus();const c={id:'d'+uid(),name:n,type:ty};S.dests.push(c);save();d.cat=c.id;drawCats();setSel(c.id);toast(n+' added')}};
   if(!isIn){drawCats();setSel(d.cat);
    $('sheet').querySelectorAll('[data-md]').forEach(b=>b.onclick=()=>{mode=b.dataset.md;UI.dial=mode;saveUI();drawCats();setSel(d.cat)});
    $('catArea').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b){setSel(b.dataset.pick);$('fErr').textContent=''}})}
@@ -795,7 +876,7 @@ function entrySheet(kind,x,pre={}){
   $('shSave').onclick=()=>$('fSave').click();
   $('fSave').onclick=()=>{const a=amt($('fAmt').value);
    if(!(a>0)){$('fErr').textContent='Add an amount first.';return $('fAmt').focus()}
-   if(!isIn&&!catById(d.cat))return $('fErr').textContent='Tap a category above.';
+   if(!isIn&&!findIn(d.cat))return $('fErr').textContent=isSave?'Tap where the money is going.':'Tap a category above.';
    const y={...d,amt:a,note:$('fNote').value.trim(),date:$('fDate').value||today()};
    if(isNew)E.push(y);else E=E.map(z=>z.id===y.id?y:z);
    save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];render();
@@ -805,16 +886,18 @@ function entrySheet(kind,x,pre={}){
  }
 
 function doneScreen(y){
- const isIn=y.kind==='in',c=catById(y.cat);
+ const isIn=y.kind==='in',isSave=y.kind==='save',c=isSave?destById(y.cat):catById(y.cat);
  const when=y.date===today()?'Today':new Date(y.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sub=[isIn?(y.note||'Money in'):(c?c.name:''),y.note&&!isIn?y.note:'',when].filter(Boolean).join(' · ');
- open(isIn?'Money in':'I spent',`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <h3 class="num">${fmt(y.amt)} ${isIn?'added':'logged'}</h3><p>${esc(sub)}</p>
-  <div class="col"><button class="b1" id="dAgain">${isIn?'Add more money in':'Log another expense'}</button>
-  ${!isIn&&c?`<button class="b2" id="dSame">Another in ${esc(c.name)}</button>`:''}
+ open(isIn?'Money in':isSave?'Put aside':'I spent',`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h3 class="num">${fmt(y.amt)} ${isIn?'added':isSave?'put aside':'logged'}</h3><p>${esc(sub)}</p>
+  <div class="col"><button class="b1" id="dAgain">${isIn?'Add more money in':isSave?'Put more aside':'Log another expense'}</button>
+  ${!isIn&&!isSave&&c?`<button class="b2" id="dSame">Another in ${esc(c.name)}</button>`:''}
+  ${!isSave&&!isIn?'<button class="b2" id="dSave">Put money aside</button>':''}
   <button class="b3" id="dDone">Done</button></div></div>`,()=>{
   $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date});
   if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat});
+  if($('dSave'))$('dSave').onclick=()=>entrySheet('save',null,{date:y.date});
   $('dDone').onclick=close;
  });
 }
@@ -868,6 +951,18 @@ function catSheet(c,presetGroup,parent){
   };
  });
 }
+function destSheet(d){
+ const isNew=!d;d=d||{id:'d'+uid(),name:'',type:'save'};let ty=d.type;
+ open(isNew?'Add a place':esc(d.name),`<label class="f"><span>Name</span><input id="dsN" maxlength="40" value="${esc(d.name)}" placeholder="e.g. Ally savings, Robinhood, Roth IRA"></label>
+ <div class="f"><span>What kind?</span><div class="chips" id="dsT">${Object.entries(DTYPES).map(([k,v])=>`<button class="chip" data-ty="${k}" aria-pressed="${k===ty}">${v.n}</button>`).join('')}</div></div>
+ <div class="err" id="dsE"></div><div class="sbar">${isNew?'<button class="ghost" id="dsX">Cancel</button>':'<button class="danger" id="dsDel">Remove</button>'}<button class="pri" id="dsOk">Save</button></div>`,()=>{
+  $('dsT').onclick=e=>{const b=e.target.closest('[data-ty]');if(!b)return;ty=b.dataset.ty;$('dsT').querySelectorAll('[data-ty]').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  if(isNew)$('dsX').onclick=close;
+  else $('dsDel').onclick=()=>{const prev=structuredClone(S.dests);S.dests=S.dests.filter(x=>x.id!==d.id);save();close();render();toast(d.name+' removed. Past entries stay in your totals.',()=>{S.dests=prev;save();render()})};
+  $('dsOk').onclick=()=>{const n=$('dsN').value.trim();if(!n)return $('dsE').textContent='Give it a name.';const nd={...d,name:n,type:ty};
+   if(isNew)S.dests.push(nd);else S.dests=S.dests.map(x=>x.id===d.id?nd:x);save();close();render()};
+ });
+}
 function groupSheet(g){
  const kids=S.cats.filter(x=>x.group===g);
  open(esc(g),`<label class="f"><span>Group name</span><input id="gName" maxlength="30" value="${esc(g)}"></label>
@@ -902,9 +997,12 @@ function whySheet(){const m=month(),p=plan(m),hasInc=p.exp>0;
  ${hasInc?row('Expected income ('+p.P.length+' paydays)',fmt(p.exp)):row('Money in ('+esc(mname())+')',fmt(m.inc))}
  ${row('Spent so far','−'+fmt(m.out))}
  ${row('Bills and budgets still due','−'+fmt(m.due))}
- ${p.g?row('Savings goal','−'+fmt(p.g)):''}
+ ${m.saved?row('Put aside (savings & investing)','−'+fmt(m.saved)):''}
+ ${p.g>m.saved?row('Savings goal still to put aside','−'+fmt(p.g-m.saved)):''}
  ${row(hasInc?'Free to play':'Left after bills',fmtS(hasInc?p.play:m.after),1)}</div>
- ${hasInc?`<div class="card">${row('Actually received so far',fmt(m.inc))}${row('Spent so far','−'+fmt(m.out))}${row('In your pocket right now',fmtS(m.left),1)}</div>`:''}
+ ${hasInc?`<div class="card">${row('Actually received so far',fmt(m.inc))}${row('Spent so far','−'+fmt(m.out))}${m.saved?row('Put aside','−'+fmt(m.saved)):''}${row('In your pocket right now',fmtS(m.left),1)}</div>`:''}
+ <div class="card">${row(hasInc?'You have this month':'Money in',fmt(hasInc?p.exp:m.inc))}${row('Spent','−'+fmt(m.out))}${m.saved?row('Put aside','−'+fmt(m.saved)):''}${row('Left (the yellow card)',fmtS((hasInc?p.exp:m.inc)-m.out-m.saved),1)}</div>
+ <p class="note"><b>Why “Free to play” may not move when you spend:</b> money you've budgeted is already counted as spoken for. Spending inside a budget only moves it from “still due” to “spent”. Spending beyond a budget, or in a category with no budget, lowers Free to play.</p>
  <p class="note">“Spent so far” counts every expense this month${m.orphan?', including '+fmt(m.orphan)+' from removed categories':''}. “Still due” is each category's budget minus what you've spent in it, never below zero.</p>`)}
 
 /* ---------- backups ---------- */
@@ -925,6 +1023,9 @@ $('undo').onclick=()=>{undoFn&&undoFn();undoFn=null;$('toast').classList.remove(
 /* ---------- events ---------- */
 $('addIn').onclick=()=>entrySheet('in');
 $('addOut').onclick=()=>entrySheet('out');
+$('destList').onclick=e=>{const b=e.target.closest('[data-d]');if(b)destSheet(destById(b.dataset.d))};
+$('destNew').onclick=()=>destSheet(null);
+$('addSave').onclick=$('headAdd').onclick=()=>entrySheet('save');
 $('navAdd').onclick=()=>entrySheet('out');
 $('why').onclick=whySheet;
 $('goalLink').onclick=()=>{go('settings');setTimeout(()=>$('sGoal').focus(),50)};
