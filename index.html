@@ -120,6 +120,32 @@ h2{font-size:17px}
 .kv b{font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--soft);margin-top:8px}
 .empty{padding:18px 6px;color:var(--soft);text-align:center}
+.tripstart{width:100%;margin-top:14px;border:2px dashed var(--line);border-radius:22px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:800;color:var(--soft)}
+.tripstart svg,.trip .th svg,.ttag svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.trip{border:2px solid color-mix(in srgb,#0e7c86 45%,transparent);background:color-mix(in srgb,#0e7c86 7%,var(--card))}
+.trip .th{display:flex;align-items:center;gap:10px;color:light-dark(#0e6a73,#5cc9d2)}
+.trip .th h2{flex:1;color:var(--ink)}
+.trip .when{font-size:13px;color:var(--soft);font-weight:600;margin:2px 0 12px}
+.badge{font-size:11px;font-weight:800;border-radius:8px;padding:2px 8px;background:light-dark(#0e7c86,#3fb6c8);color:#fff;white-space:nowrap}
+.tbig{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tbig b{font-family:var(--hd);font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tbig span{font-size:14px;color:var(--soft);font-weight:600}
+.split{display:flex;height:14px;border-radius:8px;overflow:hidden;gap:2px;background:var(--line);margin:8px 0 6px}
+.split i{display:block;height:100%}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.tgrid div{background:var(--bg);border-radius:16px;padding:10px 12px}
+.tgrid span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--soft)}
+.tgrid span i{width:9px;height:9px;border-radius:3px}
+.tgrid b{display:block;font-family:var(--hd);font-size:19px;font-variant-numeric:tabular-nums;margin-top:2px}
+.tgrid small{display:block;font-size:12px;color:var(--soft);font-weight:600}
+.tbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px}
+.tbtns button{min-height:48px;border-radius:16px;font-weight:800;background:var(--bg)}
+.tbtns .go{background:light-dark(#0e7c86,#2c9aa6);color:#fff}
+.ttag{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:light-dark(#0e6a73,#5cc9d2)}
+.ttag svg{width:13px;height:13px}
+.tripchip{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;min-height:44px;padding:0 16px;border-radius:22px;font-weight:800;background:var(--bg);border:2px solid var(--line);color:var(--soft)}
+.tripchip[aria-pressed=true]{border-color:light-dark(#0e7c86,#3fb6c8);color:light-dark(#0e6a73,#5cc9d2);background:color-mix(in srgb,#0e7c86 12%,var(--bg))}
+.tripchip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fbar{display:flex;height:26px;border-radius:13px;overflow:hidden;background:var(--line);gap:2px}
 .fbar i{display:block;height:100%;min-width:0;transition:flex-basis .4s}
 .fr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:15px}
@@ -160,6 +186,7 @@ h2{font-size:17px}
 <section class="view" id="v-home">
  <div class="row3"><button class="act-btn in" id="addIn">+ Money in</button><button class="act-btn out" id="addOut">− I spent</button><button class="act-btn sv" id="addSave">→ Put aside</button></div>
  <div class="card" id="bk" hidden style="border:2px solid var(--acc)"><div class="h2row"><h2>Time for your monthly backup</h2></div><div class="note" id="bkTxt" style="margin-top:0"></div><div class="row2" style="margin-top:12px"><button class="act-btn in" id="bkNow" style="min-height:48px">Back up now</button><button class="act-btn" id="bkLater" style="min-height:48px;background:var(--bg)">Later</button></div></div>
+ <div id="tripsHome"></div>
  <div class="card" id="flowCard">
   <div class="h2row"><h2>Your month</h2><button class="link" id="incLink">Set income</button></div>
   <div class="fbar" id="fbar" role="img"></div>
@@ -235,7 +262,7 @@ h2{font-size:17px}
 </style>
 <section class="view" id="v-activity" hidden>
  <label class="search"><span aria-hidden="true">⌕</span><input id="q" type="search" placeholder="Search names, categories, amounts" autocomplete="off"></label>
- <div class="filt" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="out" aria-pressed="false">Spent</button><button data-f="in" aria-pressed="false">Money in</button><button data-f="save" aria-pressed="false">Put aside</button></div>
+ <div class="filt" role="group" aria-label="Filter"><button data-f="all" aria-pressed="true">All</button><button data-f="out" aria-pressed="false">Spent</button><button data-f="in" aria-pressed="false">Money in</button><button data-f="save" aria-pressed="false">Put aside</button><button data-f="trip" aria-pressed="false">Trips</button></div>
  <ul class="alist" id="act"></ul>
  <div class="totrow num" id="actTot"></div>
  <button class="link" id="trashLink" style="display:block;margin:10px auto 0"></button>
@@ -420,7 +447,7 @@ const DEF={v:3,name:'',goal:0,over:{},trash:[],dests:DEF_DESTS,cats:[
  {id:'misc',name:'Miscellaneous',group:'',budget:0}]};
 let S=structuredClone(DEF),E=[];
 const LK='mymoney-v1',UK='mymoney-ui';
-function fix(){S.over=S.over||{};S.trash=(S.trash||[]).filter(t=>Date.now()-t.at<30*DAY);if(!Array.isArray(S.cats))S.cats=structuredClone(DEF.cats);if(!Array.isArray(S.dests))S.dests=structuredClone(DEF_DESTS);S.v=3}
+function fix(){S.over=S.over||{};S.trash=(S.trash||[]).filter(t=>Date.now()-t.at<30*DAY);if(!Array.isArray(S.cats))S.cats=structuredClone(DEF.cats);if(!Array.isArray(S.dests))S.dests=structuredClone(DEF_DESTS);if(!Array.isArray(S.trips))S.trips=[];S.v=3}
 function load(){try{const j=JSON.parse(localStorage.getItem(LK)||'null');if(j){if(j.S)S=j.S;E=Array.isArray(j.E)?j.E:[]}}catch(e){}fix()}
 function save(){try{localStorage.setItem(LK,JSON.stringify({S,E}))}catch(e){toast("Couldn't save on this phone. Is private browsing on?")}}
 let UI={closed:[],seasons:true};try{UI={...UI,...JSON.parse(localStorage.getItem(UK)||'{}')}}catch(e){}
@@ -436,6 +463,14 @@ const B=c=>{const o=S.over[mkey()];return o&&o[c.id]!=null?o[c.id]:(+c.budget||0
 function setOver(c,v){v=Math.max(0,Math.round(v*100)/100);const k=mkey();S.over[k]=S.over[k]||{};if(v===(+c.budget||0))delete S.over[k][c.id];else S.over[k][c.id]=v}
 const catById=id=>S.cats.find(c=>c.id===id);
 const destById=id=>S.dests.find(c=>c.id===id);
+/* ---------- trips ---------- */
+const tripById=id=>S.trips.find(t=>t.id===id);
+const tripFor=date=>S.trips.filter(t=>t.start<=date&&date<=t.end).sort((a,b)=>b.start.localeCompare(a.start))[0];
+const activeTrip=()=>tripFor(today());
+const tripDays=t=>Math.round((new Date(t.end+'T12:00')-new Date(t.start+'T12:00'))/DAY)+1;
+const tripEntries=t=>E.filter(x=>x.kind==='out'&&x.trip===t.id);
+const dRange=t=>{const o={month:'short',day:'numeric'},a=new Date(t.start+'T12:00'),b=new Date(t.end+'T12:00');return a.toLocaleDateString('en-US',o)+' – '+b.toLocaleDateString('en-US',o)+(a.getFullYear()!==b.getFullYear()?' '+b.getFullYear():'')};
+const tripState=t=>{const d=today();return d<t.start?'Upcoming':d>t.end?'Finished':'Happening now'};
 const DTYPES={save:{n:'Savings',c:'light-dark(#2f8a4c,#5cc485)',i:'piggy'},invest:{n:'Investing',c:'light-dark(#6a4ce2,#9887ef)',i:'chart'},retire:{n:'Retirement',c:'light-dark(#1b8a9c,#3fb6c8)',i:'sun'},other:{n:'Other',c:'light-dark(#a8701a,#d9a441)',i:'coin'}};
 const dtype=d=>DTYPES[(d&&d.type)||'other']||DTYPES.other;
 function month(){
@@ -449,7 +484,8 @@ function month(){
  const due=S.cats.reduce((a,c)=>a+Math.max(B(c)-(spent[c.id]||0),0),0);
  const saves=es.filter(x=>x.kind==='save'),saved=saves.reduce((a,x)=>a+x.amt,0),byDest={};
  saves.forEach(x=>byDest[x.cat]=(byDest[x.cat]||0)+x.amt);
- return {es,inc,spent,out,bud,due,orphan,orphanN,saved,byDest,left:inc-out-saved,after:inc-out-due-saved};
+ const tripOut=outs.filter(x=>x.trip&&tripById(x.trip)).reduce((a,x)=>a+x.amt,0);
+ return {es,inc,spent,out,bud,due,orphan,orphanN,saved,byDest,tripOut,left:inc-out-saved,after:inc-out-due-saved};
 }
 function slices(m){
  const map=new Map();
@@ -488,6 +524,7 @@ const ICON_P={
  piggy:'<path d="M4 11.5c0-3.6 3.6-6 8-6s8 2.4 8 6c0 2-1 3.6-2.5 4.6V19h-3v-1.8h-5V19h-3v-2.9C5 15.1 4 13.5 4 11.5z"/><path d="M8.5 6.3L7 3.5l3.5 1.3M16 10.5h.01"/>',
  chart:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/><path d="M15 6h4v4"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ tplane:'<path d="M2.5 19h19"/><path d="M3.5 13.5l2.6-.7 2.4 2.2 11.1-3.3a1.9 1.9 0 0 0-1-3.7l-3.7 1-5.6-4.6-2.2.6 3.2 5.2-3.4 1-2.3-1.6-1.7.5z"/>',
  coin:'<circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2 0 0 0-2.5-1.5c-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2A2.5 2 0 0 1 9.5 15M12 6v1.5M12 16.5V18"/>'};
 const ICON_RULES=[[/insur/i,'shield'],[/phone|mobile|\bcell/i,'phone'],[/electric|power|energy/i,'bolt'],[/water|sewer/i,'drop'],[/internet|wi-?fi|broadband|cable/i,'wifi'],[/\bgas\b|heat/i,'flame'],
  [/dining|restaurant|\beat|take ?out|delivery|lunch|dinner/i,'fork'],[/coffee|cafe|caf[eé]/i,'cup'],[/grocer|supermarket|food/i,'cart'],[/rent|mortgage|home|hous/i,'house'],
@@ -547,7 +584,7 @@ function applyScene(){
  r.setProperty('--acc',dark?mix(t.acc,'#ffffff',.85):t.acc);r.setProperty('--accInk',t.ai);
  $('scene').style.setProperty('--sky-ink',lightText?'#f4f6fa':'#15171b');
  $('scene').style.setProperty('--glass',lightText?'rgba(255,255,255,.1)':'rgba(255,255,255,.7)');
- $('season').textContent=t.n;
+ const at=activeTrip();$('season').textContent=at?'✈ On '+at.name:t.n;
  $('tc').content=dark?mix(mix(t.sky[0],'#0c1424',.2),'#0f1216',.4):mix(t.sky[0],'#ffffff',.4);
 }
 
@@ -616,6 +653,29 @@ const md=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 function nextPay(){for(let k=0;k<3;k++){const y=now.getFullYear(),mo=now.getMonth()+k,dt=new Date(y,mo,1);const p=paydays(dt.getFullYear(),dt.getMonth()).find(d=>d>=new Date(now.getFullYear(),now.getMonth(),now.getDate()));if(p)return p}return null}
 function plan(m){const P=paydays(ym[0],ym[1]),exp=P.length*(+(S.income&&S.income.amt)||0),g=+S.goal||0,base=exp||m.inc;
  return {P,exp,g,base,play:base-m.out-m.due-m.saved-Math.max(g-m.saved,0),saving:base-m.out-m.due-m.saved}}
+const PLANE='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON_P.tplane+'</svg>';
+function renderTrips(m){
+ const ms=mkey()+'-01',me=mkey()+'-'+pad(new Date(ym[0],ym[1]+1,0).getDate());
+ const trips=S.trips.filter(t=>t.start<=me&&t.end>=ms).sort((a,b)=>a.start.localeCompare(b.start));
+ if(!trips.length){$('tripsHome').innerHTML=`<button class="tripstart" id="tripNew">${PLANE}Travel mode: track a trip</button>`;return}
+ $('tripsHome').innerHTML=trips.map(t=>{
+  const all=tripEntries(t),tot=all.reduce((a,x)=>a+x.amt,0);
+  const inM=all.filter(x=>x.date.slice(0,7)===mkey()).reduce((a,x)=>a+x.amt,0),other=m.out-inM;
+  const pT=m.out?Math.round(inM/m.out*100):0;
+  const st=tripState(t),daysSoFar=st==='Upcoming'?0:st==='Finished'?tripDays(t):Math.round((new Date(today()+'T12:00')-new Date(t.start+'T12:00'))/DAY)+1;
+  const bud=+t.budget||0,spans=t.start.slice(0,7)!==t.end.slice(0,7);
+  return `<div class="card trip"><div class="th">${PLANE}<h2>${esc(t.name)}</h2><span class="badge">${st}</span></div>
+  <div class="when">${dRange(t)} · ${tripDays(t)} days</div>
+  <div class="tbig"><b>${fmt0(tot)}</b><span>${bud?'of '+fmt0(bud)+' trip budget':'trip cost so far'}</span></div>
+  ${bud?`<div class="track" style="margin-top:6px"><i style="width:${Math.min(1,tot/bud)*100}%;background:${tot>bud?'var(--warn)':'light-dark(#0e7c86,#3fb6c8)'}"></i></div>`:''}
+  <div style="margin-top:14px;font-size:14px;font-weight:800">Your ${esc(mname())} spending: ${fmt0(m.out)}</div>
+  <div class="split" role="img" aria-label="Trip ${fmt0(inM)}, everything else ${fmt0(other)}">${inM?`<i style="flex:0 0 ${(inM/(m.out||1)*100).toFixed(1)}%;background:light-dark(#0e7c86,#3fb6c8)"></i>`:''}${other>0?`<i style="flex:1 1 auto;background:var(--acc)"></i>`:''}</div>
+  <div class="tgrid"><div><span><i style="background:light-dark(#0e7c86,#3fb6c8)"></i>On the trip</span><b>${fmt0(inM)}</b><small>${pT}% of ${esc(mname('short'))} spending</small></div>
+  <div><span><i style="background:var(--acc)"></i>Everything else</span><b>${fmt0(Math.max(other,0))}</b><small>${m.out?100-pT:0}% · rent, bills, home</small></div></div>
+  <div class="note">${daysSoFar?`About ${fmt0(tot/daysSoFar)} a day over ${daysSoFar} day${daysSoFar>1?'s':''}.`:'Starts '+new Date(t.start+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})+'. Expenses dated during the trip are tagged automatically.'}${spans?' This trip spans two months; the total covers all of it.':''}</div>
+  <div class="tbtns"><button class="go" data-tlog="${esc(t.id)}">+ Trip expense</button><button data-tdet="${esc(t.id)}">Details</button></div></div>`}).join('')
+  +`<button class="tripstart" id="tripNew" style="min-height:46px">${PLANE}Add another trip</button>`;
+}
 function renderHeading(m,have,left){
  const rows=[{n:'Spending',sub:'your expenses',v:m.out,c:'var(--acc)',ic:'cart'}];
  const all={};E.filter(x=>x.kind==='save').forEach(x=>all[x.cat]=(all[x.cat]||0)+x.amt);
@@ -661,6 +721,7 @@ function renderHome(m,sl){
  else fn='Add your paycheck and how often you are paid, and I\'ll show your whole month here, including paydays still to come.';
  $('flowNote').textContent=fn;
  renderHeading(m,have,left);
+ renderTrips(m);
  /* savings */
  const g=p.g,a=p.saving;
  $('saveTxt').textContent='Put aside this month';
@@ -685,7 +746,7 @@ const byNew=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 function label(x){if(x.kind==='in')return {t:x.note||'Money in',s:'Money in'};if(x.kind==='save'){const d=destById(x.cat);return {t:x.note||(d?d.name:'Put aside'),s:'Put aside'+(d?' · '+(x.note?d.name:dtype(d).n):'')}}const c=catById(x.cat);const cn=c?(c.group?c.group+' · '+c.name:c.name):'Not in a category';return {t:x.note||(c?c.name:'Spending'),s:x.note?cn:(c&&c.group?c.group:'')}}
 function colorOf(x){if(x.kind==='in')return 'var(--good)';if(x.kind==='save')return dtype(destById(x.cat)).c;const c=catById(x.cat);if(!c)return OTHER;const sl=slices({spent:{},orphan:0});const k=c.group||c.id;return (sl.find(s=>s.key===k)||{}).color||OTHER}
 function erow(x){const L=label(x),isIn=x.kind==='in';
- return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:x.kind==='save'?icon(destById(x.cat)||{type:'other'}):icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></span><span class="v ${isIn?'in':''}" ${x.kind==='save'?'style="color:'+colorOf(x)+'"':''}>${isIn?'+':x.kind==='save'?'→':'−'}${fmt(x.amt)}</span></button></li>`}
+ return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:x.kind==='save'?icon(destById(x.cat)||{type:'other'}):icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.trip&&tripById(x.trip)?` · <span class="ttag">${PLANE}${esc(tripById(x.trip).name)}</span>`:''}</span></span><span class="v ${isIn?'in':''}" ${x.kind==='save'?'style="color:'+colorOf(x)+'"':''}>${isIn?'+':x.kind==='save'?'→':'−'}${fmt(x.amt)}</span></button></li>`}
 
 let dmode='spent',sel=null;
 function arc(r0,r1,a0,a1){const p=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];const big=a1-a0>Math.PI?1:0;const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`}
@@ -731,7 +792,7 @@ function env(c,m,color,solo){
 let filt='all';
 function renderActivity(m){
  const q=$('q').value.trim().toLowerCase();
- let es=m.es.slice().sort(byNew).filter(x=>filt==='all'||x.kind===filt);
+ let es=m.es.slice().sort(byNew).filter(x=>filt==='all'||(filt==='trip'?x.trip&&tripById(x.trip):x.kind===filt));
  if(q)es=es.filter(x=>{const L=label(x);return (L.t+' '+L.s+' '+x.amt).toLowerCase().includes(q)});
  let h='',d=null;
  es.forEach(x=>{if(x.date!==d){d=x.date;h+=`<li class="day">${d===today()?'Today':new Date(d+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'})}</li>`}h+=erow(x)});
@@ -809,7 +870,7 @@ function entrySheet(kind,x,pre={}){
    <div id="catArea"></div></div>`}
   <div class="details"><label class="f"><span>${isIn?'From':'Name'} (optional)</span><input class="namei" id="fNote" maxlength="60" value="${esc(d.note)}" placeholder="${isIn?'Paycheck':isSave?'e.g. Vanguard, Ally':'e.g. Trader Joe’s'}"></label>
   <div class="f when"><span>When</span><div class="dchips"><button class="chip" data-day="0">Today</button><button class="chip" data-day="-1">Yesterday</button>
-   <label class="chip datepick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dLbl">Pick a date</span><input id="fDate" type="date" value="${esc(d.date)}" aria-label="Pick a date"></label></div></div></div>
+   <label class="chip datepick"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dLbl">Pick a date</span><input id="fDate" type="date" value="${esc(d.date)}" aria-label="Pick a date"></label></div></div>${isIn||isSave?'':'<div id="tripRow"></div>'}</div>
   <div class="err" id="fErr"></div>
   <div class="sbar">${isNew?'':'<button class="danger" id="fDel">Delete</button>'}<button class="pri" id="fSave">${isNew?'Save':'Save changes'}</button></div>`,()=>{
   const setSel=id=>{d.cat=id;const c=findIn(id);if($('selName'))$('selName').textContent=c?(c.name+(c.group?' · '+c.group:'')):'none yet';
@@ -864,13 +925,21 @@ function entrySheet(kind,x,pre={}){
    $('dLbl').parentElement.setAttribute('aria-pressed',i===undefined);
    $('dLbl').textContent=i===undefined?new Date(v+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Other day'};
   $('sheet').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{$('fDate').value=dayStr(+b.dataset.day);syncDate()});
-  $('fDate').onchange=syncDate;$('fDate').oninput=syncDate;syncDate();
+  let tripTouched=!isNew||!!pre.trip;if(pre.trip)d.trip=pre.trip;
+  const syncTrip=()=>{if(!$('tripRow'))return;const v=$('fDate').value||today(),cover=tripFor(v);
+   if(!tripTouched){d.trip=cover?cover.id:undefined}
+   const t=tripById(d.trip)||cover;
+   $('tripRow').innerHTML=t?`<button class="tripchip" id="tripTg" aria-pressed="${d.trip===t.id}">${PLANE}${d.trip===t.id?'Part of '+esc(t.name):'Add to '+esc(t.name)}</button>`:'';
+   if($('tripTg'))$('tripTg').onclick=()=>{tripTouched=true;d.trip=d.trip===t.id?undefined:t.id;syncTrip()}};
+  const syncAll=()=>{syncDate();syncTrip()};
+  $('fDate').onchange=syncAll;$('fDate').oninput=syncAll;syncAll();
+  $('sheet').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',syncTrip));
   if(!isNew)$('fDel').onclick=()=>{delEntry(x);close()};
   $('shSave').onclick=()=>$('fSave').click();
   $('fSave').onclick=()=>{const a=amt($('fAmt').value);
    if(!(a>0)){$('fErr').textContent='Add an amount first.';return $('fAmt').focus()}
    if(!isIn&&!findIn(d.cat))return $('fErr').textContent=isSave?'Tap where the money is going.':'Tap a category above.';
-   const y={...d,amt:a,note:$('fNote').value.trim(),date:$('fDate').value||today()};
+   const y={...d,amt:a,note:$('fNote').value.trim(),date:$('fDate').value||today()};if(!y.trip||isIn||isSave)delete y.trip;
    if(isNew)E.push(y);else E=E.map(z=>z.id===y.id?y:z);
    save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];render();
    if(!isNew){close();return toast('Saved.')}
@@ -881,15 +950,15 @@ function entrySheet(kind,x,pre={}){
 function doneScreen(y){
  const isIn=y.kind==='in',isSave=y.kind==='save',c=isSave?destById(y.cat):catById(y.cat);
  const when=y.date===today()?'Today':new Date(y.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
- const sub=[isIn?(y.note||'Money in'):(c?c.name:''),y.note&&!isIn?y.note:'',when].filter(Boolean).join(' · ');
+ const sub=[isIn?(y.note||'Money in'):(c?c.name:''),y.note&&!isIn?y.note:'',when,y.trip&&tripById(y.trip)?'✈ '+tripById(y.trip).name:''].filter(Boolean).join(' · ');
  open(isIn?'Money in':isSave?'Put aside':'I spent',`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
   <h3 class="num">${fmt(y.amt)} ${isIn?'added':isSave?'put aside':'logged'}</h3><p>${esc(sub)}</p>
   <div class="col"><button class="b1" id="dAgain">${isIn?'Add more money in':isSave?'Put more aside':'Log another expense'}</button>
   ${!isIn&&!isSave&&c?`<button class="b2" id="dSame">Another in ${esc(c.name)}</button>`:''}
   ${!isSave&&!isIn?'<button class="b2" id="dSave">Put money aside</button>':''}
   <button class="b3" id="dDone">Done</button></div></div>`,()=>{
-  $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date});
-  if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat});
+  $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date,trip:y.trip});
+  if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat,trip:y.trip});
   if($('dSave'))$('dSave').onclick=()=>entrySheet('save',null,{date:y.date});
   $('dDone').onclick=close;
  });
@@ -944,6 +1013,47 @@ function catSheet(c,presetGroup,parent){
   };
  });
 }
+function tripSheet(t){
+ const isNew=!t;t=t||{id:'t'+uid(),name:'',start:today(),end:today(),budget:0};
+ open(isNew?'Travel mode':'Edit trip',`<p class="note" style="margin-top:2px">Name the trip and its dates. Expenses you log on those dates are tagged to it automatically, and you can switch the tag off on any one.</p>
+ <label class="f"><span>Trip name</span><input class="namei" id="tN" maxlength="40" value="${esc(t.name)}" placeholder="e.g. Nepal winter trip"></label>
+ <div class="row2"><label class="f"><span>From</span><input type="date" id="tS" value="${esc(t.start)}"></label><label class="f"><span>To</span><input type="date" id="tE" value="${esc(t.end)}"></label></div>
+ <label class="f"><span>Trip budget (optional)</span><input class="money num" id="tB" inputmode="decimal" value="${t.budget||''}" placeholder="$0"></label>
+ ${isNew?'':`<label class="sw"><input type="checkbox" id="tRetag"> Tag every expense in these dates to this trip</label>`}
+ <div class="err" id="tErr"></div>
+ <div class="sbar">${isNew?'<button class="ghost" id="tX">Cancel</button>':'<button class="danger" id="tDel">Delete trip</button>'}<button class="pri" id="tOk">${isNew?'Start tracking':'Save'}</button></div>`,()=>{
+  if(isNew)$('tX').onclick=close;
+  else $('tDel').onclick=()=>{const prevT=structuredClone(S.trips),tagged=E.filter(x=>x.trip===t.id).map(x=>x.id);
+   S.trips=S.trips.filter(x=>x.id!==t.id);E.forEach(x=>{if(x.trip===t.id)delete x.trip});save();close();render();
+   toast(t.name+' deleted. Its expenses stay in your month.',()=>{S.trips=prevT;E.forEach(x=>{if(tagged.includes(x.id))x.trip=t.id});save();render()})};
+  $('tOk').onclick=()=>{const n=$('tN').value.trim(),a=$('tS').value,b=$('tE').value;
+   if(!n)return $('tErr').textContent='Give the trip a name.';if(!a||!b)return $('tErr').textContent='Add both dates.';if(b<a)return $('tErr').textContent='The end date is before the start.';
+   const bud=$('tB').value.trim()?amt($('tB').value):0;const nt={...t,name:n,start:a,end:b,budget:isNaN(bud)?0:bud};
+   if(isNew){S.trips.push(nt);E.forEach(x=>{if(x.kind==='out'&&!x.trip&&x.date>=a&&x.date<=b)x.trip=nt.id})}
+   else{S.trips=S.trips.map(x=>x.id===t.id?nt:x);if($('tRetag').checked)E.forEach(x=>{if(x.kind==='out'&&x.date>=a&&x.date<=b)x.trip=nt.id})}
+   save();const[yy,mo]=a.split('-').map(Number);if(isNew&&!(today()>=a&&today()<=b)){ym=[yy,mo-1]}close();go('home');render();toast(isNew?'✈ Tracking '+n:'Trip saved')};
+ });
+}
+function tripDetail(t){
+ const all=tripEntries(t).sort(byNew),tot=all.reduce((a,x)=>a+x.amt,0);
+ const byCat={};all.forEach(x=>{const c=catById(x.cat),k=c?(c.group||c.name):'Not in a category';byCat[k]=(byCat[k]||0)+x.amt});
+ const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+ const byMonth={};all.forEach(x=>{const k=x.date.slice(0,7);byMonth[k]=(byMonth[k]||0)+x.amt});
+ const mlab=k=>new Date(k+'-15T12:00').toLocaleDateString('en-US',{month:'long'});
+ const monthRows=Object.keys(byMonth).sort().map(k=>{const mo=E.filter(x=>x.kind==='out'&&x.date.slice(0,7)===k).reduce((a,x)=>a+x.amt,0);return `<div class="kv"><span>${mlab(k)}: trip ${fmt0(byMonth[k])} of ${fmt0(mo)} total spending</span><b>${mo?Math.round(byMonth[k]/mo*100):0}%</b></div>`}).join('');
+ open(esc(t.name),`<div class="when muted" style="text-align:center;font-weight:600;margin-top:-4px">${dRange(t)} · ${tripDays(t)} days · ${tripState(t)}</div>
+ <div class="card" style="text-align:center"><div class="muted" style="font-weight:700;font-size:13px">Trip cost</div><div style="font-family:var(--hd);font-size:40px;font-weight:700" class="num">${fmt(tot)}</div>
+  <div class="muted" style="font-size:14px;font-weight:600">${all.length} expense${all.length===1?'':'s'} · about ${fmt0(tot/Math.max(1,Math.min(tripDays(t),Math.round((Math.min(new Date(),new Date(t.end+'T12:00'))-new Date(t.start+'T12:00'))/DAY)+1)))} a day${t.budget?' · budget '+fmt0(t.budget):''}</div></div>
+ <div class="card"><h2>Trip vs. the rest of your month</h2>${monthRows||'<div class="empty">No trip expenses yet.</div>'}</div>
+ <div class="card"><h2>Where the trip money went</h2>${cats.map(([k,v])=>`<div class="kv"><span>${esc(k)}</span><b>${fmt0(v)} <span class="muted" style="font-weight:600">· ${Math.round(v/(tot||1)*100)}%</span></b></div><div class="track" style="height:8px"><i style="width:${v/(tot||1)*100}%;background:light-dark(#0e7c86,#3fb6c8)"></i></div>`).join('')||'<div class="empty">Nothing yet.</div>'}</div>
+ <div class="card"><h2>Trip expenses</h2><ul class="alist" id="tdl">${all.map(erow).join('')||'<li class="empty">None yet.</li>'}</ul></div>
+ <div class="sbar"><button class="ghost" id="tdEdit">Edit trip</button><button class="pri" id="tdLog">+ Trip expense</button></div>`,()=>{
+  $('tdEdit').onclick=()=>tripSheet(t);
+  $('tdLog').onclick=()=>logTrip(t);
+  $('tdl').onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const x=E.find(z=>z.id===b.dataset.e);if(x)entrySheet('out',x)};
+ });
+}
+function logTrip(t){const d=today();entrySheet('out',null,{trip:t.id,date:d>=t.start&&d<=t.end?d:d>t.end?t.end:t.start})}
 function destSheet(d){
  const isNew=!d;d=d||{id:'d'+uid(),name:'',type:'save'};let ty=d.type;
  open(isNew?'Add a place':esc(d.name),`<label class="f"><span>Name</span><input id="dsN" maxlength="40" value="${esc(d.name)}" placeholder="e.g. Ally savings, Robinhood, Roth IRA"></label>
@@ -1018,6 +1128,7 @@ $('addIn').onclick=()=>entrySheet('in');
 $('addOut').onclick=()=>entrySheet('out');
 $('destList').onclick=e=>{const b=e.target.closest('[data-d]');if(b)destSheet(destById(b.dataset.d))};
 $('destNew').onclick=()=>destSheet(null);
+$('tripsHome').onclick=e=>{if(e.target.closest('#tripNew'))return tripSheet(null);const l=e.target.closest('[data-tlog]');if(l)return logTrip(tripById(l.dataset.tlog));const dd=e.target.closest('[data-tdet]');if(dd)tripDetail(tripById(dd.dataset.tdet))};
 $('addSave').onclick=$('headAdd').onclick=()=>entrySheet('save');
 $('navAdd').onclick=()=>entrySheet('out');
 $('why').onclick=whySheet;
