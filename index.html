@@ -356,12 +356,15 @@ html:has(body.open),body.open{overflow:hidden;overscroll-behavior:none}
 .details .when{margin-top:16px}
 #fAmt{text-align:center}
 .dchips{justify-content:center;gap:6px}
-.share{margin-top:12px;background:var(--card);border-radius:22px;padding:12px 14px}
-.shh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-.shh span{font-size:14px;font-weight:800;color:var(--soft)}
-.shh b{font-family:var(--hd);font-size:17px;text-align:right}
-.shh b small{display:block;font-family:Figtree,system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--soft)}
-.shc{justify-content:center;gap:6px}.shc .chip{min-height:38px;font-size:14px;padding:0 12px;background:var(--bg)}
+.share{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shl{font-size:13px;font-weight:800;color:var(--soft);white-space:nowrap}
+.shseg{flex:1;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;background:var(--card);border-radius:14px;padding:3px;min-width:240px}
+.shseg button{min-height:36px;border-radius:11px;font-size:14px;font-weight:700;color:var(--soft);white-space:nowrap}
+.shseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sho{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sho button{width:36px;min-height:36px;border-radius:11px;background:var(--card);font-size:18px;font-weight:800}
+.sho input{width:64px;min-height:36px;border-radius:11px;border:2px solid var(--line);background:var(--bg);text-align:center;font-size:16px;font-weight:800}
+.sho span{font-weight:800;color:var(--soft);margin-left:-2px}
 .dchips .chip{min-height:34px;padding:0 12px;font-size:13px;border-radius:17px;background:var(--bg)}
 .dchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .datepick{position:relative;overflow:hidden}
@@ -870,11 +873,9 @@ function entrySheet(kind,x,pre={}){
  let mode=UI.dial||'dial';
  const title=isNew?(isIn?'Money in':isSave?'Put aside':'I spent'):'Edit '+(isIn?'money in':isSave?'money put aside':'expense');
  open(title,`
-  <label class="f" style="margin-top:4px"><span>${isIn||isSave?'Amount':'Full cost'}</span><input class="money num" id="fAmt" inputmode="decimal" placeholder="$0" value="${d.amt===''?'':(d.total??d.amt)}"></label>
-  ${isIn||isSave?'':`<div class="share" id="shareBox"><div class="shh"><span>My share</span><b id="shareOut" class="num"></b></div>
-   <div class="chips shc" id="shareChips"><button class="chip" data-sh="100">Just me</button><button class="chip" data-sh="50">½ · 50%</button><button class="chip" data-sh="33.33">⅓ · 33%</button><button class="chip" data-sh="25">¼ · 25%</button><button class="chip" data-sh="other">Other %</button></div>
-   <div id="shareOther" hidden><div class="big2" style="margin-top:10px"><button id="shMinus" aria-label="Less">−</button><input class="money num" id="shPct" inputmode="decimal" placeholder="%" style="font-size:28px!important;min-height:58px!important"><button id="shPlus" aria-label="More">+</button></div>
-   <input type="range" id="shRange" min="0" max="100" step="1" aria-label="Slide to set your share"></div></div>`}
+  <label class="f" style="margin-top:4px"><span style="display:flex;justify-content:space-between;gap:8px"><span>${isIn||isSave?'Amount':'Full cost'}</span>${isIn||isSave?'':'<span id="shareOut" class="num" style="color:var(--ink)"></span>'}</span><input class="money num" id="fAmt" inputmode="decimal" placeholder="$0" value="${d.amt===''?'':(d.total??d.amt)}"></label>
+  ${isIn||isSave?'':`<div class="share" id="shareBox"><span class="shl">My share</span><div class="shseg" id="shareChips" role="group" aria-label="My share"><button data-sh="100">Just me</button><button data-sh="50">50%</button><button data-sh="33.33">33%</button><button data-sh="other">Other</button></div>
+   <div class="sho" id="shareOther" hidden><button id="shMinus" aria-label="Less">−</button><input class="num" id="shPct" inputmode="decimal" placeholder="%" aria-label="My share in percent"><span>%</span><button id="shPlus" aria-label="More">+</button></div></div>`}
   ${isIn&&isNew&&I.amt?`<div class="chips" style="margin-top:10px"><button class="chip" id="fPay">Paycheck ${fmt(I.amt)}</button></div>`:''}
   ${isIn?'':`<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:14px;font-weight:700;color:var(--soft)">${isSave?'Where to':'Category'} · <b id="selName" style="color:var(--ink)">none yet</b></span>
    <div class="seg" style="background:var(--card)"><button data-md="dial">Quick pick</button><button data-md="az">A–Z</button></div></div>
@@ -936,18 +937,17 @@ function entrySheet(kind,x,pre={}){
    $('dLbl').parentElement.setAttribute('aria-pressed',i===undefined);
    $('dLbl').textContent=i===undefined?new Date(v+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Other day'};
   $('sheet').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{$('fDate').value=dayStr(+b.dataset.day);syncDate()});
-  const PRE=['100','50','33.33','25'];
+  const PRE=['100','50','33.33'];
   const syncShare=()=>{if(!$('shareBox'))return;const tot=amt($('fAmt').value)||0,mine=Math.round(tot*share)/100;
    const custom=!PRE.includes(String(share))||!$('shareOther').hidden;
    $('shareChips').querySelectorAll('[data-sh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh==='other'?custom:(!custom&&b.dataset.sh===String(share))));
-   $('shareOut').innerHTML=share>=100?(tot?fmt(tot)+'<small>all yours</small>':'<small>100% yours</small>'):(tot?fmt(mine)+`<small>your ${+share.toFixed(2)}% of ${fmt(tot)}</small>`:`<small>${+share.toFixed(2)}% of the cost</small>`);
-   if(!$('shareOther').hidden){if(document.activeElement!==$('shPct'))$('shPct').value=+share.toFixed(2);$('shRange').value=share}};
+   $('shareOut').textContent=share>=100?'':(tot?'You pay '+fmt(mine):'You pay '+(+share.toFixed(2))+'%');
+   if(!$('shareOther').hidden&&document.activeElement!==$('shPct'))$('shPct').value=+share.toFixed(2)};
   if($('shareBox')){
    if(!PRE.includes(String(share)))$('shareOther').hidden=false;
    $('shareChips').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b)return;
     if(b.dataset.sh==='other'){$('shareOther').hidden=false;if(share===100)share=60;setTimeout(()=>$('shPct').focus(),30)}else{$('shareOther').hidden=true;share=+b.dataset.sh}syncShare()};
    $('shPct').oninput=()=>{const v=parseFloat($('shPct').value);if(!isNaN(v))share=Math.max(0,Math.min(100,v));syncShare()};
-   $('shRange').oninput=()=>{share=+$('shRange').value;syncShare()};
    $('shMinus').onclick=()=>{share=Math.max(0,Math.round(share)-5);syncShare()};
    $('shPlus').onclick=()=>{share=Math.min(100,Math.round(share)+5);syncShare()};
    $('fAmt').addEventListener('input',syncShare);syncShare()}
