@@ -356,6 +356,12 @@ html:has(body.open),body.open{overflow:hidden;overscroll-behavior:none}
 .details .when{margin-top:16px}
 #fAmt{text-align:center}
 .dchips{justify-content:center;gap:6px}
+.share{margin-top:12px;background:var(--card);border-radius:22px;padding:12px 14px}
+.shh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
+.shh span{font-size:14px;font-weight:800;color:var(--soft)}
+.shh b{font-family:var(--hd);font-size:17px;text-align:right}
+.shh b small{display:block;font-family:Figtree,system-ui,sans-serif;font-size:12px;font-weight:600;color:var(--soft)}
+.shc{justify-content:center;gap:6px}.shc .chip{min-height:38px;font-size:14px;padding:0 12px;background:var(--bg)}
 .dchips .chip{min-height:34px;padding:0 12px;font-size:13px;border-radius:17px;background:var(--bg)}
 .dchips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .datepick{position:relative;overflow:hidden}
@@ -746,7 +752,7 @@ const byNew=(a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0);
 function label(x){if(x.kind==='in')return {t:x.note||'Money in',s:'Money in'};if(x.kind==='save'){const d=destById(x.cat);return {t:x.note||(d?d.name:'Put aside'),s:'Put aside'+(d?' · '+(x.note?d.name:dtype(d).n):'')}}const c=catById(x.cat);const cn=c?(c.group?c.group+' · '+c.name:c.name):'Not in a category';return {t:x.note||(c?c.name:'Spending'),s:x.note?cn:(c&&c.group?c.group:'')}}
 function colorOf(x){if(x.kind==='in')return 'var(--good)';if(x.kind==='save')return dtype(destById(x.cat)).c;const c=catById(x.cat);if(!c)return OTHER;const sl=slices({spent:{},orphan:0});const k=c.group||c.id;return (sl.find(s=>s.key===k)||{}).color||OTHER}
 function erow(x){const L=label(x),isIn=x.kind==='in';
- return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:x.kind==='save'?icon(destById(x.cat)||{type:'other'}):icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.trip&&tripById(x.trip)?` · <span class="ttag">${PLANE}${esc(tripById(x.trip).name)}</span>`:''}</span></span><span class="v ${isIn?'in':''}" ${x.kind==='save'?'style="color:'+colorOf(x)+'"':''}>${isIn?'+':x.kind==='save'?'→':'−'}${fmt(x.amt)}</span></button></li>`}
+ return `<li><button class="erow" data-e="${esc(x.id)}"><span class="ic" style="background:${colorOf(x)}">${isIn?`<svg class="cic" viewBox="0 0 24 24">${ICON_P.coin}</svg>`:x.kind==='save'?icon(destById(x.cat)||{type:'other'}):icon(catById(x.cat))}</span><span class="w"><b>${esc(L.t)}</b><span>${esc(L.s)}${L.s?' · ':''}${new Date(x.date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})}${x.share?` · your ${Math.round(x.share)}% of ${fmt(x.total)}`:''}${x.trip&&tripById(x.trip)?` · <span class="ttag">${PLANE}${esc(tripById(x.trip).name)}</span>`:''}</span></span><span class="v ${isIn?'in':''}" ${x.kind==='save'?'style="color:'+colorOf(x)+'"':''}>${isIn?'+':x.kind==='save'?'→':'−'}${fmt(x.amt)}</span></button></li>`}
 
 let dmode='spent',sel=null;
 function arc(r0,r1,a0,a1){const p=(r,a)=>[(100+r*Math.sin(a)).toFixed(2),(100-r*Math.cos(a)).toFixed(2)];const big=a1-a0>Math.PI?1:0;const[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);return `M${x0} ${y0}A${r1} ${r1} 0 ${big} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${big} 0 ${x3} ${y3}Z`}
@@ -858,12 +864,17 @@ function dialOrder(){const u=usage();return S.cats.slice().sort((a,b)=>(u[b.id]|
 function dialOrderOf(list,kind){const u={};E.forEach(x=>{if(x.kind===kind)u[x.cat]=(u[x.cat]||0)+1});return list.slice().sort((a,b)=>(u[b.id]||0)-(u[a.id]||0))}
 function entrySheet(kind,x,pre={}){
  const isNew=!x;const d=x?{...x}:{id:'e'+uid(),kind,amt:'',cat:pre.cat||'',note:'',date:pre.date||today(),ts:Date.now()};
+ let share=+(d.share??pre.share??100);
  const isIn=d.kind==='in',isSave=d.kind==='save';const I=S.income||{};
  const LIST=()=>isSave?S.dests:S.cats,findIn=id=>LIST().find(c=>c.id===id),tint=c=>isSave?dtype(c).c:colorOf({kind:'out',cat:c.id});
  let mode=UI.dial||'dial';
  const title=isNew?(isIn?'Money in':isSave?'Put aside':'I spent'):'Edit '+(isIn?'money in':isSave?'money put aside':'expense');
  open(title,`
-  <label class="f" style="margin-top:4px"><span>Amount</span><input class="money num" id="fAmt" inputmode="decimal" placeholder="$0" value="${d.amt===''?'':d.amt}"></label>
+  <label class="f" style="margin-top:4px"><span>${isIn||isSave?'Amount':'Full cost'}</span><input class="money num" id="fAmt" inputmode="decimal" placeholder="$0" value="${d.amt===''?'':(d.total??d.amt)}"></label>
+  ${isIn||isSave?'':`<div class="share" id="shareBox"><div class="shh"><span>My share</span><b id="shareOut" class="num"></b></div>
+   <div class="chips shc" id="shareChips"><button class="chip" data-sh="100">Just me</button><button class="chip" data-sh="50">½ · 50%</button><button class="chip" data-sh="33.33">⅓ · 33%</button><button class="chip" data-sh="25">¼ · 25%</button><button class="chip" data-sh="other">Other %</button></div>
+   <div id="shareOther" hidden><div class="big2" style="margin-top:10px"><button id="shMinus" aria-label="Less">−</button><input class="money num" id="shPct" inputmode="decimal" placeholder="%" style="font-size:28px!important;min-height:58px!important"><button id="shPlus" aria-label="More">+</button></div>
+   <input type="range" id="shRange" min="0" max="100" step="1" aria-label="Slide to set your share"></div></div>`}
   ${isIn&&isNew&&I.amt?`<div class="chips" style="margin-top:10px"><button class="chip" id="fPay">Paycheck ${fmt(I.amt)}</button></div>`:''}
   ${isIn?'':`<div class="f"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><span style="font-size:14px;font-weight:700;color:var(--soft)">${isSave?'Where to':'Category'} · <b id="selName" style="color:var(--ink)">none yet</b></span>
    <div class="seg" style="background:var(--card)"><button data-md="dial">Quick pick</button><button data-md="az">A–Z</button></div></div>
@@ -925,6 +936,21 @@ function entrySheet(kind,x,pre={}){
    $('dLbl').parentElement.setAttribute('aria-pressed',i===undefined);
    $('dLbl').textContent=i===undefined?new Date(v+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}):'Other day'};
   $('sheet').querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{$('fDate').value=dayStr(+b.dataset.day);syncDate()});
+  const PRE=['100','50','33.33','25'];
+  const syncShare=()=>{if(!$('shareBox'))return;const tot=amt($('fAmt').value)||0,mine=Math.round(tot*share)/100;
+   const custom=!PRE.includes(String(share))||!$('shareOther').hidden;
+   $('shareChips').querySelectorAll('[data-sh]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sh==='other'?custom:(!custom&&b.dataset.sh===String(share))));
+   $('shareOut').innerHTML=share>=100?(tot?fmt(tot)+'<small>all yours</small>':'<small>100% yours</small>'):(tot?fmt(mine)+`<small>your ${+share.toFixed(2)}% of ${fmt(tot)}</small>`:`<small>${+share.toFixed(2)}% of the cost</small>`);
+   if(!$('shareOther').hidden){if(document.activeElement!==$('shPct'))$('shPct').value=+share.toFixed(2);$('shRange').value=share}};
+  if($('shareBox')){
+   if(!PRE.includes(String(share)))$('shareOther').hidden=false;
+   $('shareChips').onclick=e=>{const b=e.target.closest('[data-sh]');if(!b)return;
+    if(b.dataset.sh==='other'){$('shareOther').hidden=false;if(share===100)share=60;setTimeout(()=>$('shPct').focus(),30)}else{$('shareOther').hidden=true;share=+b.dataset.sh}syncShare()};
+   $('shPct').oninput=()=>{const v=parseFloat($('shPct').value);if(!isNaN(v))share=Math.max(0,Math.min(100,v));syncShare()};
+   $('shRange').oninput=()=>{share=+$('shRange').value;syncShare()};
+   $('shMinus').onclick=()=>{share=Math.max(0,Math.round(share)-5);syncShare()};
+   $('shPlus').onclick=()=>{share=Math.min(100,Math.round(share)+5);syncShare()};
+   $('fAmt').addEventListener('input',syncShare);syncShare()}
   let tripTouched=!isNew||!!pre.trip;if(pre.trip)d.trip=pre.trip;
   const syncTrip=()=>{if(!$('tripRow'))return;const v=$('fDate').value||today(),cover=tripFor(v);
    if(!tripTouched){d.trip=cover?cover.id:undefined}
@@ -940,6 +966,7 @@ function entrySheet(kind,x,pre={}){
    if(!(a>0)){$('fErr').textContent='Add an amount first.';return $('fAmt').focus()}
    if(!isIn&&!findIn(d.cat))return $('fErr').textContent=isSave?'Tap where the money is going.':'Tap a category above.';
    const y={...d,amt:a,note:$('fNote').value.trim(),date:$('fDate').value||today()};if(!y.trip||isIn||isSave)delete y.trip;
+   if(!isIn&&!isSave&&share<100){if(!(share>0))return $('fErr').textContent='Your share should be more than 0%.';y.total=a;y.share=+share.toFixed(2);y.amt=Math.round(a*share)/100}else{delete y.total;delete y.share}
    if(isNew)E.push(y);else E=E.map(z=>z.id===y.id?y:z);
    save();const [yy,mo]=y.date.split('-').map(Number);ym=[yy,mo-1];render();
    if(!isNew){close();return toast('Saved.')}
@@ -952,13 +979,13 @@ function doneScreen(y){
  const when=y.date===today()?'Today':new Date(y.date+'T12:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
  const sub=[isIn?(y.note||'Money in'):(c?c.name:''),y.note&&!isIn?y.note:'',when,y.trip&&tripById(y.trip)?'✈ '+tripById(y.trip).name:''].filter(Boolean).join(' · ');
  open(isIn?'Money in':isSave?'Put aside':'I spent',`<div class="done"><div class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-  <h3 class="num">${fmt(y.amt)} ${isIn?'added':isSave?'put aside':'logged'}</h3><p>${esc(sub)}</p>
+  <h3 class="num">${fmt(y.amt)} ${isIn?'added':isSave?'put aside':'logged'}</h3>${y.share?`<p style="margin:-2px 0 6px;font-weight:700;color:var(--ink)">your ${y.share}% of ${fmt(y.total)}</p>`:''}<p>${esc(sub)}</p>
   <div class="col"><button class="b1" id="dAgain">${isIn?'Add more money in':isSave?'Put more aside':'Log another expense'}</button>
   ${!isIn&&!isSave&&c?`<button class="b2" id="dSame">Another in ${esc(c.name)}</button>`:''}
   ${!isSave&&!isIn?'<button class="b2" id="dSave">Put money aside</button>':''}
   <button class="b3" id="dDone">Done</button></div></div>`,()=>{
-  $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date,trip:y.trip});
-  if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat,trip:y.trip});
+  $('dAgain').onclick=()=>entrySheet(y.kind,null,{date:y.date,trip:y.trip,share:y.share});
+  if($('dSame'))$('dSame').onclick=()=>entrySheet('out',null,{date:y.date,cat:y.cat,trip:y.trip,share:y.share});
   if($('dSave'))$('dSave').onclick=()=>entrySheet('save',null,{date:y.date});
   $('dDone').onclick=close;
  });
