@@ -1205,7 +1205,12 @@ document.addEventListener('gesturestart',e=>e.preventDefault());
 
 const h0=location.hash.slice(1);if(['budget','activity','settings'].includes(h0))view=h0;
 setTheme(getTheme());
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ /* when a new version arrives, reload once so it shows straight away */
+ let reloaded=false;const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update()})}).catch(()=>{});
+}
 }
 </script>
 </body>
